@@ -36,7 +36,7 @@ Read more in [docs/architecture.md](docs/architecture.md) and the [ADRs](docs/ad
 
 ## Getting started
 
-Requirements: Node.js 22.12+ and pnpm 10 (`corepack enable`).
+Requirements: Node.js 22 (22.19 or later) or 24 LTS, and pnpm 10.28 (`npm install -g pnpm@10.28.0` or `corepack enable`). Do not use `npx pnpm`: it fetches the newest pnpm, not the pinned one.
 
 ```bash
 pnpm install

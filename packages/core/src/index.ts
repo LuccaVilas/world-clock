@@ -66,3 +66,4 @@ export type {
   ZoneProperties,
 } from './geo/regions';
 export { COASTAL_SNAP_KM, createRegionIndex, toSegments, wrapLongitude } from './geo/regions';
+export { normalizeName } from './text/normalize';

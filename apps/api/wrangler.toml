@@ -5,3 +5,11 @@ compatibility_date = "2026-12-01"
 
 [vars]
 ALLOWED_ORIGINS = "http://localhost:5173"
+
+# Cities for search. Local development needs no account: `pnpm db:setup` creates and fills
+# a local copy. Replace database_id with the real one from `wrangler d1 create` to deploy.
+[[d1_databases]]
+binding = "DB"
+database_name = "world-clock"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"

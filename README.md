@@ -9,7 +9,7 @@ every clock is derived from real data and the current instant. Leave it open for
 will watch the Earth complete a rotation and the terminator sweep across the continents, exactly
 as it happens.
 
-> **Status:** early development (milestone 3 of 5). See the [roadmap](#roadmap).
+> **Status:** active development (milestone 4 of 5). See the [roadmap](#roadmap).
 
 ## Highlights
 
@@ -19,6 +19,10 @@ as it happens.
   confused with political borders.
 - **Clock you can trust.** The host clock is corrected against an authoritative server, and every
   frame is derived from an absolute instant, so background tabs and long sessions never drift.
+- **Search everything.** 34 000 cities (GeoNames), every country and every IANA zone, ignoring
+  accents, in Spanish and English, fully usable from the keyboard (`/` to focus).
+- **A panel for every place.** Local time, zone and DST, next clock change, sunrise and sunset,
+  solar time, distance from you and to the nearest zone boundary, shareable links.
 - **A framework-free core.** Time, astronomy and geodesy live in a pure TypeScript package with
   no React, Three.js or DOM dependency, tested in isolation.
 
@@ -26,7 +30,7 @@ as it happens.
 
 ```text
 apps/web        React + Three.js client (scene, UI, simulation clock, Web Worker)
-apps/api        Hono API on Cloudflare Workers (authoritative time, search, places)
+apps/api        Hono API on Cloudflare Workers (authoritative time, city search on D1)
 packages/core   Pure domain logic: time zones, astronomy, geodesy
 packages/data   Reproducible data pipeline (download → simplify → pack)
 docs/           Architecture notes and Architecture Decision Records
@@ -40,9 +44,14 @@ Requirements: Node.js 22 (22.19 or later) or 24 LTS, and pnpm 10.28 (`npm instal
 
 ```bash
 pnpm install
+pnpm db:setup   # once: download GeoNames cities and load them into the local database
 pnpm dev        # web app on http://localhost:5173 and API on :8787, together
 pnpm dev:web    # web app only (the clock falls back to the device time)
 ```
+
+`pnpm db:setup` needs internet access to `download.geonames.org` and no Cloudflare account (the
+database is a local SQLite file under `apps/api/.wrangler`). Without it the app still works, but
+city search reports that it is unavailable; countries and time zones are still searchable.
 
 | Command           | What it does                                   |
 | ----------------- | ---------------------------------------------- |
@@ -50,6 +59,7 @@ pnpm dev:web    # web app only (the clock falls back to the device time)
 | `pnpm test`       | Unit and component tests in every package      |
 | `pnpm build`      | Production build                               |
 | `pnpm data:build` | Regenerate geographic data from pinned sources |
+| `pnpm db:setup`   | Build and load the local city search database  |
 
 ## Roadmap
 
@@ -59,7 +69,8 @@ pnpm dev:web    # web app only (the clock falls back to the device time)
 - [x] **M3 — Geography:** data pipeline, borders and time zones, picking, camera flights, cloud
       zoom transition. _Still pending:_ NASA imagery and JPL fixtures fetched in CI, scheduled
       tzdb update workflow, 1:10m borders for close zoom.
-- [ ] **M4 — Information and search:** API, search, onboarding, place panel, distances
+- [x] **M4 — Information and search:** place panel, Sun and Moon flights, shareable links,
+      Spanish and English, city search API (D1, OpenAPI), search bar, welcome card
 - [ ] **M5 — Differentiators and polish:** time travel, comparison, PWA, accessibility, performance
 
 ## Data and attributions

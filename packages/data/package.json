@@ -7,10 +7,12 @@
   "scripts": {
     "build": "node scripts/build.ts",
     "typecheck": "tsc -p tsconfig.json",
-    "test": "echo \"no tests yet (pipeline lands in milestone 3)\""
+    "test": "echo \"no tests yet (pipeline lands in milestone 3)\"",
+    "places": "node scripts/places-only.ts"
   },
   "devDependencies": {
     "@types/node": "22.20.8",
+    "fflate": "0.8.3",
     "flag-icons": "7.9.0",
     "mapshaper": "0.8.23",
     "sharp": "0.35.6"

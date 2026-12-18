@@ -91,4 +91,10 @@
   .notice {
     display: none;
   }
+
+  /* The search bar takes the top row on phones. */
+  .me {
+    inset-block-start: calc(var(--space-3) + 56px);
+    inset-inline-end: var(--space-3);
+  }
 }

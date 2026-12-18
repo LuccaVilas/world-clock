@@ -71,6 +71,33 @@ const es = {
   'place.approx': 'aprox.',
   'place.setHome': 'Usar como mi lugar',
 
+  'search.label': 'Buscar ciudad, país o zona horaria',
+  'search.placeholder': 'Buscar ciudad, país o zona…',
+  'search.placeholderHome': 'Buscá tu ciudad…',
+  'search.clear': 'Borrar búsqueda',
+  'search.cities': 'Ciudades',
+  'search.countries': 'Países',
+  'search.zones': 'Zonas horarias',
+  'search.country': 'País',
+  'search.loading': 'Buscando ciudades…',
+  'search.unavailable': 'El buscador de ciudades no responde; países y zonas sí funcionan.',
+  'search.empty': 'Nada coincide con «{query}».',
+  'search.count': '{count} resultados',
+  'search.shortcut': 'Atajo: tecla /',
+
+  'welcome.region': 'Bienvenida',
+  'welcome.title': '¿Desde dónde mirás?',
+  'welcome.detected': 'Tu dispositivo usa la zona {zone} ({offset}).',
+  'welcome.why':
+    'Tu lugar sirve para comparar horas y medir distancias. Se guarda solo en este navegador.',
+  'welcome.confirm': 'Sí, estoy en {city}',
+  'welcome.locate': 'Usar mi ubicación exacta',
+  'welcome.locating': 'Pidiendo tu ubicación…',
+  'welcome.locateFailed': 'No se pudo obtener tu ubicación. Elegí tu ciudad en el buscador.',
+  'welcome.choose': 'Elegir otra ciudad',
+  'welcome.myLocation': 'Mi ubicación',
+  'welcome.zoneCentre': '{city} (zona)',
+
   'fallback.noWebgl':
     'Tu navegador no tiene WebGL 2 disponible, y sin eso no se puede dibujar el globo 3D.',
   'fallback.noWebglHint':
@@ -149,6 +176,33 @@ const en: Catalogue = {
   'place.measuring': 'Measuring…',
   'place.approx': 'approx.',
   'place.setHome': 'Set as my place',
+
+  'search.label': 'Search for a city, country or time zone',
+  'search.placeholder': 'Search city, country or zone…',
+  'search.placeholderHome': 'Search for your city…',
+  'search.clear': 'Clear search',
+  'search.cities': 'Cities',
+  'search.countries': 'Countries',
+  'search.zones': 'Time zones',
+  'search.country': 'Country',
+  'search.loading': 'Searching cities…',
+  'search.unavailable': 'City search is not responding; countries and zones still work.',
+  'search.empty': 'Nothing matches “{query}”.',
+  'search.count': '{count} results',
+  'search.shortcut': 'Shortcut: / key',
+
+  'welcome.region': 'Welcome',
+  'welcome.title': 'Where are you watching from?',
+  'welcome.detected': 'Your device uses the {zone} time zone ({offset}).',
+  'welcome.why':
+    'Your place is used to compare times and measure distances. It is stored only in this browser.',
+  'welcome.confirm': 'Yes, I am in {city}',
+  'welcome.locate': 'Use my exact location',
+  'welcome.locating': 'Asking for your location…',
+  'welcome.locateFailed': 'Your location is not available. Pick your city in the search bar.',
+  'welcome.choose': 'Choose another city',
+  'welcome.myLocation': 'My location',
+  'welcome.zoneCentre': '{city} (zone)',
 
   'fallback.noWebgl': 'Your browser has no WebGL 2, which the 3D globe needs.',
   'fallback.noWebglHint':

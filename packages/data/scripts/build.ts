@@ -5,6 +5,7 @@
 import { buildFlags } from './flags.ts';
 import { buildGeography } from './geography.ts';
 import { loadSources } from './lib/sources.ts';
+import { buildPlaces } from './places.ts';
 import { buildStars } from './stars.ts';
 import { buildTextures } from './textures.ts';
 
@@ -13,3 +14,4 @@ await buildStars(sources);
 await buildTextures(sources);
 await buildGeography(sources);
 await buildFlags();
+await buildPlaces(sources);

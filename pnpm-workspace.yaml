@@ -5,3 +5,7 @@ packages:
 onlyBuiltDependencies:
   - esbuild
   - workerd
+
+# jsdom 30+ needs Node ^22.22 / ^24.15; keep the test DOM installable on every Node 22 and 24 LTS.
+overrides:
+  jsdom: 29.1.1

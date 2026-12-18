@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { VEIL_MAX_OPACITY, veilBand, veilOpacity, veilZoom } from './cloudVeil';
+import { VEIL_MAX_OPACITY, veilBand, veilOpacity, veilZoom } from './veil';
 
 describe('cloud veil', () => {
   it('is absent far from the surface and right at the closest zoom', () => {

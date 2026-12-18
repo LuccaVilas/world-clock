@@ -6,6 +6,7 @@ import { synchroniseClock } from '../simulation/clockSync';
 import { useSimulation } from '../simulation/store';
 import styles from './App.module.css';
 import { ErrorBoundary } from './ErrorBoundary';
+import { GlobeFallback } from './GlobeFallback';
 
 // The 3D scene is the heaviest part of the app; load it in parallel with the first paint.
 const GlobeCanvas = lazy(() =>
@@ -31,14 +32,7 @@ export function App() {
     <main className={styles.shell}>
       <h1 className="visually-hidden">World Clock</h1>
       <div className={styles.globe}>
-        <ErrorBoundary
-          fallback={
-            <p className={styles.fallback} role="alert">
-              Tu navegador no pudo mostrar el globo 3D. Probá con una versión reciente de Chrome,
-              Edge, Firefox o Safari con aceleración gráfica activada.
-            </p>
-          }
-        >
+        <ErrorBoundary fallback={(error, retry) => <GlobeFallback error={error} retry={retry} />}>
           <Suspense fallback={null}>
             <GlobeCanvas />
           </Suspense>

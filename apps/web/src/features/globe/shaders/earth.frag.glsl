@@ -40,7 +40,9 @@ void main() {
   // Night: city lights appear as the sky darkens past civil twilight, fully on at nautical.
   float darkness = 1.0 - smoothstep(SIN_NAUTICAL, SIN_CIVIL, mu);
   vec3 lights = vec3(1.0, 0.72, 0.4) * pow(lightsMask, 1.2) * 1.35 * darkness;
-  vec3 night = lights + day * vec3(0.006, 0.008, 0.012);
+  // The night side is never pitch black to the eye: keep continents and oceans readable with a
+  // faint cool tint (an artistic choice, like a moonlit photo), well below any daylight value.
+  vec3 night = lights + day * vec3(0.10, 0.13, 0.19) + vec3(0.004, 0.007, 0.014);
 
   // Blend day into night across the twilight bands.
   float dayWeight = smoothstep(SIN_ASTRO, 0.05, mu);

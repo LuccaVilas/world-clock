@@ -10,7 +10,8 @@
     "node": "^22.19.0 || >=24.0.0"
   },
   "scripts": {
-    "dev": "pnpm --filter @world-clock/web dev",
+    "dev": "pnpm --parallel --filter @world-clock/web --filter @world-clock/api dev",
+    "dev:web": "pnpm --filter @world-clock/web dev",
     "dev:api": "pnpm --filter @world-clock/api dev",
     "build": "pnpm -r build",
     "typecheck": "pnpm -r typecheck",

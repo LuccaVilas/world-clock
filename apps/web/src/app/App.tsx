@@ -2,7 +2,7 @@ import { Suspense, lazy, useEffect } from 'react';
 import { LayerToggles } from '../features/geography/LayerToggles';
 import { SelectionCard } from '../features/geography/SelectionCard';
 import { Hud } from '../features/hud/Hud';
-import { synchroniseClock } from '../simulation/clockSync';
+import { synchroniseClockOnce } from '../simulation/clockSync';
 import { useSimulation } from '../simulation/store';
 import styles from './App.module.css';
 import { ErrorBoundary } from './ErrorBoundary';
@@ -20,7 +20,7 @@ export function App() {
 
   useEffect(() => {
     let cancelled = false;
-    void synchroniseClock({ endpoint: TIME_ENDPOINT }).then(({ clock, source }) => {
+    void synchroniseClockOnce({ endpoint: TIME_ENDPOINT }).then(({ clock, source }) => {
       if (!cancelled) setClock(clock, source);
     });
     return () => {

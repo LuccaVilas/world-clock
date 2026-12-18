@@ -1,7 +1,7 @@
 import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useRef, useState } from 'react';
 import { Color, type Mesh, Vector2 } from 'three';
-import { veilOpacity, veilZoom } from './cloudVeil';
+import { veilOpacity, veilZoom } from './veil';
 import cloudsFrag from './shaders/clouds.frag.glsl?raw';
 import cloudsVert from './shaders/clouds.vert.glsl?raw';
 import type { SkyRef } from './useSky';

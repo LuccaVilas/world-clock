@@ -25,6 +25,10 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: No file names that collide on case-insensitive file systems (Windows, macOS)
+        run: |
+          dupes=$(git ls-files | sed 's/\.[^./]*$//' | tr 'A-Z' 'a-z' | sort | uniq -d)
+          if [ -n "$dupes" ]; then echo "Case collisions: $dupes"; exit 1; fi
       - run: pnpm format:check
       - run: pnpm lint
       - run: pnpm typecheck

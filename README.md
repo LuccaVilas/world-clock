@@ -40,8 +40,8 @@ Requirements: Node.js 22 (22.19 or later) or 24 LTS, and pnpm 10.28 (`npm instal
 
 ```bash
 pnpm install
-pnpm dev        # web app on http://localhost:5173
-pnpm dev:api    # API on http://localhost:8787
+pnpm dev        # web app on http://localhost:5173 and API on :8787, together
+pnpm dev:web    # web app only (the clock falls back to the device time)
 ```
 
 | Command           | What it does                                   |

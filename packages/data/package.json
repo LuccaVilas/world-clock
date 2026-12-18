@@ -11,6 +11,7 @@
   },
   "devDependencies": {
     "@types/node": "22.20.8",
+    "mapshaper": "0.8.23",
     "sharp": "0.35.6"
   }
 }

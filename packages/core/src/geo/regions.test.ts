@@ -1,0 +1,153 @@
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { beforeAll, describe, expect, it } from 'vitest';
+import { createRegionIndex, toSegments, wrapLongitude, type RegionIndex } from './regions';
+
+// The generated assets the web app ships, so these tests check the data as well as the code.
+const DATA = path.resolve(import.meta.dirname, '../../../../apps/web/public/data');
+const load = (name: string): unknown => JSON.parse(readFileSync(path.join(DATA, name), 'utf8'));
+
+let index: RegionIndex;
+beforeAll(() => {
+  index = createRegionIndex(load('timezones.topo.json'), load('countries.topo.json'));
+});
+
+// Coordinates of well-known places, and the IANA zone the tz database assigns to them.
+const PLACES: [string, number, number, string, string | null][] = [
+  ['Buenos Aires', -34.6037, -58.3816, 'America/Argentina/Buenos_Aires', 'AR'],
+  ['Córdoba', -31.4201, -64.1888, 'America/Argentina/Cordoba', 'AR'],
+  ['São Paulo', -23.5505, -46.6333, 'America/Sao_Paulo', 'BR'],
+  ['New York', 40.7128, -74.006, 'America/New_York', 'US'],
+  ['London', 51.5074, -0.1278, 'Europe/London', 'GB'],
+  ['Madrid', 40.4168, -3.7038, 'Europe/Madrid', 'ES'],
+  ['Lisbon', 38.7223, -9.1393, 'Europe/Lisbon', 'PT'],
+  ['Kolkata', 22.5726, 88.3639, 'Asia/Kolkata', 'IN'],
+  ['Kathmandu', 27.7172, 85.324, 'Asia/Kathmandu', 'NP'],
+  ['Suva', -18.1416, 178.4419, 'Pacific/Fiji', 'FJ'],
+  ['Anadyr', 64.7337, 177.5089, 'Asia/Anadyr', 'RU'],
+  ['Kiritimati', 1.87, -157.43, 'Pacific/Kiritimati', 'KI'],
+  ['Mid Atlantic', 0, -30, 'Etc/GMT+2', null],
+  ['Pacific, east of the date line', 0, -170, 'Etc/GMT+11', null],
+  ['Pacific, west of the date line', 0, 170, 'Etc/GMT-11', null],
+];
+
+describe('region index on the shipped data', () => {
+  it.each(PLACES)('locates %s', (_name, lat, lon, tzid, iso) => {
+    const hit = index.locate(lat, lon);
+    expect(hit.zone?.tzid).toBe(tzid);
+    expect(hit.country?.iso ?? null).toBe(iso);
+  });
+
+  it('snaps a click just off a generalised coast to that country, but not far at sea', () => {
+    const lisbon = index.locate(38.7223, -9.1393).country;
+    expect(lisbon?.iso).toBe('PT');
+    expect(lisbon?.offshoreKm).toBeLessThan(20);
+    expect(index.locate(-34.6037, -58.3816).country?.offshoreKm).toBe(0);
+    expect(index.locate(38.7, -12).country).toBeNull();
+  });
+
+  it('contains only valid IANA identifiers', () => {
+    const invalid = index.zones.filter((z) => {
+      try {
+        new Intl.DateTimeFormat('en', { timeZone: z.tzid });
+        return false;
+      } catch {
+        return true;
+      }
+    });
+    expect(invalid).toEqual([]);
+  });
+
+  it('covers the whole planet, poles and the date line included', () => {
+    for (let lat = -89.5; lat <= 89.5; lat += 7.25) {
+      for (let lon = -179.99; lon < 180; lon += 9.37) {
+        expect(index.locate(lat, lon).zone, `${String(lat)}, ${String(lon)}`).not.toBeNull();
+      }
+    }
+  });
+
+  it('groups zones by identical clocks, not by country', () => {
+    const group = (lat: number, lon: number) => index.locate(lat, lon).zone?.group;
+    // Two Argentine zones with the same rules, and Brazil's, share one group.
+    expect(group(-34.6037, -58.3816)).toBe(group(-31.4201, -64.1888));
+    expect(group(-34.6037, -58.3816)).toBe(group(-23.5505, -46.6333));
+    // Spain and France keep the same clock; Portugal does not.
+    expect(group(40.4168, -3.7038)).toBe(group(48.8566, 2.3522));
+    expect(group(40.4168, -3.7038)).not.toBe(group(38.7223, -9.1393));
+  });
+
+  it('finds neighbouring groups, across the date line too', () => {
+    const east = index.locate(0, -179.9).zone?.group ?? -1;
+    const west = index.locate(0, 179.9).zone?.group ?? -1;
+    expect(east).not.toBe(west);
+    expect(index.groupNeighbors(east)).toContain(west);
+    expect(index.groupNeighbors(west)).toContain(east);
+  });
+
+  it('finds neighbouring countries', () => {
+    const argentina = index.locate(-34.6037, -58.3816).country?.index ?? -1;
+    const names = index.countryNeighbors(argentina).map((i) => index.countries[i]?.iso);
+    expect(names).toEqual(expect.arrayContaining(['CL', 'BO', 'PY', 'BR', 'UY']));
+    expect(names).not.toContain('PE');
+  });
+
+  it('produces border segments inside the lon/lat domain', () => {
+    for (const lines of [index.timeZoneBorders(), index.countryBorders()]) {
+      expect(lines.length).toBeGreaterThan(1000);
+      expect(lines.length % 4).toBe(0);
+      for (let i = 0; i < lines.length; i += 2) {
+        expect(Math.abs(lines[i] ?? 0)).toBeLessThanOrEqual(180);
+        expect(Math.abs(lines[i + 1] ?? 0)).toBeLessThanOrEqual(90);
+      }
+    }
+  });
+
+  it('draws the date line where the clock jumps a day', () => {
+    const lines = index.timeZoneBorders();
+    let onDateLine = 0;
+    for (let i = 0; i < lines.length; i += 4) {
+      if (lines[i] === 180 && lines[i + 2] === 180) onDateLine++;
+    }
+    expect(onDateLine).toBeGreaterThan(50);
+  });
+
+  it('wraps longitudes before locating', () => {
+    expect(index.locate(-34.6037, -58.3816 + 360).zone?.tzid).toBe(
+      'America/Argentina/Buenos_Aires',
+    );
+  });
+});
+
+describe('helpers', () => {
+  it('wraps longitudes into [-180, 180)', () => {
+    expect(wrapLongitude(190)).toBe(-170);
+    expect(wrapLongitude(-190)).toBe(170);
+    expect(wrapLongitude(180)).toBe(-180);
+    expect(wrapLongitude(0)).toBe(0);
+  });
+
+  it('splits long edges into short segments', () => {
+    const segments = toSegments([
+      [
+        [0, 0],
+        [3, 0],
+      ],
+    ]);
+    expect(Array.from(segments)).toEqual([0, 0, 1, 0, 1, 0, 2, 0, 2, 0, 3, 0]);
+  });
+
+  it('handles empty layers', () => {
+    const empty = {
+      type: 'Topology',
+      objects: {
+        zones: { type: 'GeometryCollection', geometries: [] },
+        countries: { type: 'GeometryCollection', geometries: [] },
+      },
+      arcs: [],
+    };
+    const idx = createRegionIndex(empty, empty);
+    expect(idx.locate(0, 0)).toEqual({ zone: null, country: null });
+    expect(idx.timeZoneBorders()).toHaveLength(0);
+    expect(idx.groupCount).toBe(0);
+  });
+});

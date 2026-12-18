@@ -1,0 +1,19 @@
+.shell {
+  display: grid;
+  place-content: center;
+  min-block-size: 100dvh;
+  gap: var(--space-2);
+  text-align: center;
+}
+
+.title {
+  margin: 0;
+  font-size: var(--font-size-xl);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.subtitle {
+  margin: 0;
+  color: var(--color-text-muted);
+}

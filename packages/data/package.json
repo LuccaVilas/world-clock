@@ -1,0 +1,15 @@
+{
+  "name": "@world-clock/data",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Reproducible pipeline that downloads, simplifies and packages geographic data.",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.ts",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "echo \"no tests yet (pipeline lands in milestone 3)\""
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8"
+  }
+}

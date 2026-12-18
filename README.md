@@ -1,0 +1,70 @@
+# World Clock
+
+> Explore the world's time zones on a 3D Earth lit by the real Sun and Moon.
+
+[Leer en español](README.es.md)
+
+World Clock is an interactive globe where every pixel of daylight, every time-zone boundary and
+every clock is derived from real data and the current instant. Leave it open for 24 hours and you
+will watch the Earth complete a rotation and the terminator sweep across the continents, exactly
+as it happens.
+
+> **Status:** early development (milestone 0 of 5). See the [roadmap](#roadmap).
+
+## Highlights
+
+- **Real astronomy, not decoration.** Earth rotation from sidereal time, the subsolar point from
+  solar ephemerides and the Moon computed independently. Validated against NASA JPL Horizons.
+- **Real time-zone boundaries.** Time zones are drawn from OpenStreetMap-derived boundaries, never
+  confused with political borders.
+- **Clock you can trust.** The host clock is corrected against an authoritative server, and every
+  frame is derived from an absolute instant, so background tabs and long sessions never drift.
+- **A framework-free core.** Time, astronomy and geodesy live in a pure TypeScript package with
+  no React, Three.js or DOM dependency, tested in isolation.
+
+## Architecture
+
+```text
+apps/web        React + Three.js client (scene, UI, simulation clock, Web Worker)
+apps/api        Hono API on Cloudflare Workers (authoritative time, search, places)
+packages/core   Pure domain logic: time zones, astronomy, geodesy
+packages/data   Reproducible data pipeline (download → simplify → pack)
+docs/           Architecture notes and Architecture Decision Records
+```
+
+Read more in [docs/architecture.md](docs/architecture.md) and the [ADRs](docs/adr).
+
+## Getting started
+
+Requirements: Node.js 22.12+ and pnpm 10 (`corepack enable`).
+
+```bash
+pnpm install
+pnpm dev        # web app on http://localhost:5173
+pnpm dev:api    # API on http://localhost:8787
+```
+
+| Command           | What it does                                   |
+| ----------------- | ---------------------------------------------- |
+| `pnpm check`      | Format check, lint, type check and all tests   |
+| `pnpm test`       | Unit and component tests in every package      |
+| `pnpm build`      | Production build                               |
+| `pnpm data:build` | Regenerate geographic data from pinned sources |
+
+## Roadmap
+
+- [x] **M0 — Foundations:** monorepo, strict tooling, CI, docs
+- [ ] **M1 — Time and astronomy core:** clock sync, offsets and DST, Sun, Moon, twilight
+- [ ] **M2 — Living globe:** 3D scene, day/night shader, real star field, camera state machine
+- [ ] **M3 — Geography:** data pipeline, borders and time zones, picking, camera flights
+- [ ] **M4 — Information and search:** API, search, onboarding, place panel, distances
+- [ ] **M5 — Differentiators and polish:** time travel, comparison, PWA, accessibility, performance
+
+## Data and attributions
+
+All data is free and credited in [ATTRIBUTIONS.md](ATTRIBUTIONS.md). Sources are pinned and
+documented in [docs/data-sources.md](docs/data-sources.md).
+
+## License
+
+Code: [MIT](LICENSE). Data keeps its original licenses (see attributions).

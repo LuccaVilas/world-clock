@@ -1,0 +1,20 @@
+{
+  "name": "@world-clock/core",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Framework-free domain core: time zones, astronomy and geodesy.",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "devDependencies": {
+    "@vitest/coverage-v8": "5.1.2",
+    "vitest": "5.1.2"
+  }
+}

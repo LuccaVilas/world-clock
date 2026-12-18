@@ -1,8 +1,7 @@
 import { Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { computeSkyState, geographicToEarthLocal } from './frames';
-import { MOON_DISTANCE } from './Moon';
-import { SUN_DISTANCE } from './Sun';
+import { MOON_DISTANCE, SUN_DISTANCE } from './scale';
 import { chooseOpeningView } from './openingView';
 
 const UP = new Vector3(0, 1, 0);

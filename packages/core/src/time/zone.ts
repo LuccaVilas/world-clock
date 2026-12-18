@@ -134,3 +134,13 @@ export function formatUtcOffset(offsetMinutes: number): string {
   const minutes = abs % 60;
   return `UTC${sign}${hours}${minutes ? `:${String(minutes).padStart(2, '0')}` : ''}`;
 }
+
+/** The local calendar day containing `instantMs` in a zone, as [start, end) instants. */
+export function localDayBounds(
+  timeZone: string,
+  instantMs: number,
+): { startMs: number; endMs: number } {
+  const start = zoned(timeZone, instantMs).startOfDay();
+  const end = start.add({ days: 1 }).startOfDay();
+  return { startMs: start.epochMilliseconds, endMs: end.epochMilliseconds };
+}

@@ -53,6 +53,24 @@
       "license": "Public domain",
       "attribution": "Made with Natural Earth (v5.1.2, 1:50m admin 0 countries)",
       "interim": false
+    },
+    {
+      "id": "cities",
+      "url": "https://download.geonames.org/export/dump/cities15000.zip",
+      "sha256": "",
+      "pinned": false,
+      "license": "CC BY 4.0",
+      "attribution": "GeoNames (geonames.org), cities with a population of 15 000 or more",
+      "interim": false
+    },
+    {
+      "id": "admin1",
+      "url": "https://download.geonames.org/export/dump/admin1CodesASCII.txt",
+      "sha256": "",
+      "pinned": false,
+      "license": "CC BY 4.0",
+      "attribution": "GeoNames (geonames.org), first-level administrative divisions",
+      "interim": false
     }
   ]
 }

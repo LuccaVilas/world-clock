@@ -4,11 +4,10 @@ import type { PerspectiveCamera } from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { useSimulation } from '../../simulation/store';
 import { cameraActor, flightPose } from './flight';
-import { targetWorldPosition } from './flyTo';
+import { activeCamera, targetWorldPosition } from './flyTo';
 import { computeSkyState } from './frames';
-import { MOON_DISTANCE } from './Moon';
+import { MOON_DISTANCE, SUN_DISTANCE } from './scale';
 import { chooseOpeningView } from './openingView';
-import { SUN_DISTANCE } from './Sun';
 import type { SkyRef } from './useSky';
 
 const MIN_DISTANCE = 1.25;
@@ -63,12 +62,14 @@ export function CameraRig({ sky }: { sky: SkyRef }) {
     c.addEventListener('change', onChange);
     c.addEventListener('start', onStart);
     controls.current = c;
+    activeCamera.current = camera;
     invalidate();
     return () => {
       c.removeEventListener('change', onChange);
       c.removeEventListener('start', onStart);
       c.dispose();
       controls.current = null;
+      activeCamera.current = null;
     };
   }, [camera, gl, invalidate]);
 

@@ -6,8 +6,9 @@
  * time-zone boundary, and the two only coincide where a country chose to make them coincide.
  */
 import Flatbush from 'flatbush';
-import type { GeoJsonProperties, MultiLineString, MultiPolygon, Polygon, Position } from 'geojson';
+import type { GeoJsonProperties, MultiPolygon, Polygon, Position } from 'geojson';
 import { feature, mesh, neighbors } from 'topojson-client';
+import { nearestSegmentKm } from './geodesic';
 import type { GeometryCollection, Topology } from 'topojson-specification';
 
 export interface ZoneProperties {
@@ -46,10 +47,28 @@ export interface RegionIndex {
   timeZoneBorders(): SegmentList;
   /** Land borders between countries (coastlines come from the imagery). */
   countryBorders(): SegmentList;
+  /** Distance to the nearest boundary of the point's zone group, km (spherical, ±0.5%). */
+  distanceToZoneBorderKm(latDeg: number, lonDeg: number): number | null;
+  /**
+   * How far the point's zone group extends east and west along its parallel.
+   * Null when the group circles the whole parallel (near the poles, or at sea in Antarctica).
+   */
+  zoneSpanAlongParallel(latDeg: number, lonDeg: number): ParallelSpan | null;
+  /** A point well inside the zone's or country's largest part; null for an unknown index. */
+  labelPoint(layer: 'zone' | 'country', index: number): { latDeg: number; lonDeg: number } | null;
+}
+
+export interface ParallelSpan {
+  westLonDeg: number;
+  eastLonDeg: number;
+  /** Width in degrees of longitude, i.e. compare with 15° for a theoretical hour zone. */
+  widthDeg: number;
 }
 
 type Area = Polygon | MultiPolygon;
 type Rings = Position[][];
+/** A lon/lat pair; parts and rings come from topojson, which always gives both. */
+type Point = [number, number];
 
 /** Even-odd ray casting in the lon/lat plane, valid because no ring crosses ±180°. */
 function inRing(ring: Position[], x: number, y: number): boolean {
@@ -144,6 +163,89 @@ class PolygonLayer {
     }
     return best;
   }
+
+  /**
+   * A point well inside the owner's largest part, for the camera to fly to: the centre of a
+   * country's or zone's bounding box can fall in the sea (Chile, Indonesia) or in a neighbour.
+   * A coarse grid search for the inside point farthest from the outline (a cheap
+   * pole-of-inaccessibility), good to a few percent of the part's size.
+   */
+  labelPoint(owner: number): { lonDeg: number; latDeg: number } | null {
+    let largest: Rings | null = null;
+    let largestArea = 0;
+    for (const part of this.parts) {
+      if (part.owner !== owner) continue;
+      const area = sphericalRingArea(part.rings[0] as Position[]);
+      if (area > largestArea) {
+        largest = part.rings;
+        largestArea = area;
+      }
+    }
+    if (!largest) return null;
+    const outer = largest[0] as Position[];
+    let minX = Infinity;
+    let minY = Infinity;
+    let maxX = -Infinity;
+    let maxY = -Infinity;
+    for (const position of outer) {
+      const [x, y] = position as Point;
+      minX = Math.min(minX, x);
+      minY = Math.min(minY, y);
+      maxX = Math.max(maxX, x);
+      maxY = Math.max(maxY, y);
+    }
+    const kx = Math.cos((((minY + maxY) / 2) * Math.PI) / 180);
+    const N = 24;
+    let best: { lonDeg: number; latDeg: number; d: number } | null = null;
+    for (let i = 0; i < N; i++) {
+      for (let j = 0; j < N; j++) {
+        const x = minX + ((i + 0.5) / N) * (maxX - minX);
+        const y = minY + ((j + 0.5) / N) * (maxY - minY);
+        if (!inPolygon(largest, x, y)) continue;
+        const d = distanceToRings(largest, x, y, kx);
+        if (!best || d > best.d) best = { lonDeg: x, latDeg: y, d };
+      }
+    }
+    // Slivers thinner than a grid cell: fall back to any vertex of the outline.
+    if (!best) {
+      const [x, y] = outer[0] as Point;
+      return { lonDeg: x, latDeg: y };
+    }
+    return { lonDeg: best.lonDeg, latDeg: best.latDeg };
+  }
+}
+
+/** Ring area in squared degrees, scaled by the cosine of its mean latitude: enough to compare parts. */
+function sphericalRingArea(ring: Position[]): number {
+  let sum = 0;
+  let latSum = 0;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [xi, yi] = ring[i] as Point;
+    const [xj, yj] = ring[j] as Point;
+    sum += (xj - xi) * (yi + yj);
+    latSum += yi;
+  }
+  const meanLat = latSum / ring.length;
+  return Math.abs(sum / 2) * Math.cos((meanLat * Math.PI) / 180);
+}
+
+/** Smallest planar distance from (x, y) to any edge, with longitudes scaled by kx. */
+function distanceToRings(rings: Rings, x: number, y: number, kx: number): number {
+  let best = Infinity;
+  for (const ring of rings) {
+    for (let i = 1; i < ring.length; i++) {
+      const [x0, y0] = ring[i - 1] as Point;
+      const [x1, y1] = ring[i] as Point;
+      const ax = (x0 - x) * kx;
+      const ay = y0 - y;
+      const dx = (x1 - x0) * kx;
+      const dy = y1 - y0;
+      const len2 = dx * dx + dy * dy;
+      const t = len2 === 0 ? 0 : Math.max(0, Math.min(1, -(ax * dx + ay * dy) / len2));
+      best = Math.min(best, Math.hypot(ax + t * dx, ay + t * dy));
+    }
+  }
+  return best;
 }
 
 /**
@@ -258,6 +360,35 @@ export function createRegionIndex(zonesTopology: unknown, countriesTopology: unk
   }
   const countryAdjacency = neighbors(countriesObject.geometries);
 
+  let zoneBorders: SegmentList | null = null;
+  const timeZoneBorders = () => {
+    zoneBorders ??= toSegments([
+      ...mesh(zt, zonesObject, (a, b) => a !== b && groupOf(a) !== groupOf(b)).coordinates,
+      ...dateLine,
+    ]);
+    return zoneBorders;
+  };
+
+  // Walks along the parallel until the group changes, then bisects to ~100 m.
+  const edge = (lat: number, lon: number, group: number, direction: 1 | -1) => {
+    const STEP = 0.1;
+    let inside = 0;
+    for (let d = STEP; d <= 360; d += STEP) {
+      if (groupAt(lat, wrapLongitude(lon + direction * d)) !== group) {
+        let lo = inside;
+        let hi = d;
+        while (hi - lo > 1e-3) {
+          const mid = (lo + hi) / 2;
+          if (groupAt(lat, wrapLongitude(lon + direction * mid)) === group) lo = mid;
+          else hi = mid;
+        }
+        return lo;
+      }
+      inside = d;
+    }
+    return null;
+  };
+
   return {
     zones,
     countries,
@@ -278,14 +409,25 @@ export function createRegionIndex(zonesTopology: unknown, countriesTopology: unk
     },
     groupNeighbors: (group) => [...(groupAdjacency[group] ?? [])].sort((a, b) => a - b),
     countryNeighbors: (country) => [...(countryAdjacency[country] ?? [])].sort((a, b) => a - b),
-    timeZoneBorders() {
-      const inner: MultiLineString = mesh(
-        zt,
-        zonesObject,
-        (a, b) => a !== b && groupOf(a) !== groupOf(b),
-      );
-      return toSegments([...inner.coordinates, ...dateLine]);
+    timeZoneBorders: () => timeZoneBorders().slice(),
+    distanceToZoneBorderKm(latDeg, lonDeg) {
+      const segments = timeZoneBorders();
+      return segments.length === 0 ? null : nearestSegmentKm({ latDeg, lonDeg }, segments);
     },
+    zoneSpanAlongParallel(latDeg, lonDeg) {
+      const lon = wrapLongitude(lonDeg);
+      const group = groupAt(latDeg, lon);
+      if (group < 0) return null;
+      const east = edge(latDeg, lon, group, 1);
+      const west = edge(latDeg, lon, group, -1);
+      if (east === null || west === null) return null;
+      return {
+        westLonDeg: wrapLongitude(lon - west),
+        eastLonDeg: wrapLongitude(lon + east),
+        widthDeg: east + west,
+      };
+    },
+    labelPoint: (layer, index) => (layer === 'zone' ? zoneLayer : countryLayer).labelPoint(index),
     countryBorders() {
       return toSegments(mesh(ct, countriesObject, (a, b) => a !== b).coordinates);
     },

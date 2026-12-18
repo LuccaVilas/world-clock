@@ -62,3 +62,34 @@ test.describe('living globe', () => {
     await expect(time).toHaveAttribute('datetime', /2026-12-18T03:00:0\d/);
   });
 });
+
+test.describe('geography', () => {
+  test('names the time zone and country under a click, and closes with Escape', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await page.waitForLoadState('networkidle');
+    const box = await page.locator('canvas').boundingBox();
+    if (!box) throw new Error('no canvas');
+    // The opening view always frames the Earth around the centre of the screen.
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+
+    const card = page.getByRole('region', { name: /^Selección:/ });
+    await expect(card).toBeVisible();
+    await expect(card).toContainText('IANA');
+    await expect(card).toContainText(/UTC/);
+    await page.keyboard.press('Escape');
+    await expect(card).toBeHidden();
+  });
+
+  test('toggles each map layer from the keyboard', async ({ page }) => {
+    await page.goto('/');
+    for (const name of ['Zonas horarias', 'Fronteras políticas']) {
+      const button = page.getByRole('button', { name });
+      await expect(button).toHaveAttribute('aria-pressed', 'true');
+      await button.focus();
+      await page.keyboard.press('Enter');
+      await expect(button).toHaveAttribute('aria-pressed', 'false');
+    }
+  });
+});

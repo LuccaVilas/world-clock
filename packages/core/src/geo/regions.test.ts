@@ -151,3 +151,79 @@ describe('helpers', () => {
     expect(idx.groupCount).toBe(0);
   });
 });
+
+describe('region index on a synthetic topology', () => {
+  // Two squares sharing the meridian x = 10; A has a hole. Arcs are absolute (no transform).
+  const topology = (name: string, props: [object, object]) => ({
+    type: 'Topology',
+    arcs: [
+      [
+        [10, 0],
+        [10, 10],
+      ], // 0: shared edge, upwards
+      [
+        [10, 10],
+        [0, 10],
+        [0, 0],
+        [10, 0],
+      ], // 1: rest of A
+      [
+        [10, 10],
+        [20, 10],
+        [20, 0],
+        [10, 0],
+      ], // 2: rest of B
+      [
+        [4, 4],
+        [6, 4],
+        [6, 6],
+        [4, 6],
+        [4, 4],
+      ], // 3: hole in A
+    ],
+    objects: {
+      [name]: {
+        type: 'GeometryCollection',
+        geometries: [
+          { type: 'Polygon', arcs: [[0, 1], [3]], properties: props[0] },
+          { type: 'Polygon', arcs: [[2, 0]], properties: props[1] },
+        ],
+      },
+    },
+  });
+  const idx = createRegionIndex(
+    topology('zones', [
+      { tzid: 'Etc/GMT-1', group: 0 },
+      { tzid: 'Etc/GMT-2', group: 1 },
+    ]),
+    topology('countries', [
+      { iso: 'AA', a3: 'AAA', en: 'A', es: 'A' },
+      { iso: null, a3: 'BBB', en: 'B', es: 'B' },
+    ]),
+  );
+
+  it('locates inside each polygon and respects holes', () => {
+    expect(idx.locate(2, 2).zone?.tzid).toBe('Etc/GMT-1');
+    expect(idx.locate(2, 15).zone?.tzid).toBe('Etc/GMT-2');
+    expect(idx.locate(5, 5).zone).toBeNull();
+    expect(idx.locate(2, 15).country?.iso).toBeNull();
+  });
+
+  it('snaps to a nearby outline from inside a hole or just outside', () => {
+    // 5,5 is ~111 km from the hole's edge: too far to snap.
+    expect(idx.locate(5, 5).country).toBeNull();
+    const near = idx.locate(-0.1, 5).country;
+    expect(near?.a3).toBe('AAA');
+    expect(near?.offshoreKm).toBeGreaterThan(10);
+    expect(idx.locate(-1, 5).country).toBeNull();
+  });
+
+  it('clamps latitudes and reports adjacency', () => {
+    expect(idx.locate(95, 5).zone).toBeNull();
+    expect(idx.groupNeighbors(0)).toEqual([1]);
+    expect(idx.groupNeighbors(99)).toEqual([]);
+    expect(idx.countryNeighbors(1)).toEqual([0]);
+    expect(idx.countryNeighbors(99)).toEqual([]);
+    expect(idx.timeZoneBorders().length).toBeGreaterThan(0);
+  });
+});

@@ -27,6 +27,16 @@ export function geographicToEarthLocal(latDeg: number, lonDeg: number, target = 
   return equatorialToScene(lonDeg, latDeg, target);
 }
 
+/** Inverse of geographicToEarthLocal, for any non-zero vector in the Earth's local frame. */
+export function earthLocalToGeographic(v: { x: number; y: number; z: number }): {
+  latDeg: number;
+  lonDeg: number;
+} {
+  const latDeg = Math.atan2(v.y, Math.hypot(v.x, v.z)) / DEG;
+  const lonDeg = Math.atan2(-v.z, v.x) / DEG;
+  return { latDeg, lonDeg };
+}
+
 export interface SkyState {
   instantMs: number;
   /** Rotation of the Earth mesh about +Y, radians (Greenwich apparent sidereal time). */

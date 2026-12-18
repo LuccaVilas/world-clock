@@ -21,6 +21,8 @@ export default defineConfig({
       },
     },
   },
+  // The geography worker is an ES module (it shares code-split chunks with the app).
+  worker: { format: 'es' },
   server: {
     proxy: { '/v1': 'http://localhost:8787' },
   },

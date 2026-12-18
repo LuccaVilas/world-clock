@@ -3,6 +3,8 @@ import { useEffect, useRef } from 'react';
 import type { PerspectiveCamera } from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { useSimulation } from '../../simulation/store';
+import { cameraActor, flightPose } from './flight';
+import { targetWorldPosition } from './flyTo';
 import { computeSkyState } from './frames';
 import { MOON_DISTANCE } from './Moon';
 import { chooseOpeningView } from './openingView';
@@ -55,11 +57,16 @@ export function CameraRig({ sky }: { sky: SkyRef }) {
     const onChange = () => {
       invalidate();
     };
+    const onStart = () => {
+      cameraActor.send({ type: 'USER_INPUT' });
+    };
     c.addEventListener('change', onChange);
+    c.addEventListener('start', onStart);
     controls.current = c;
     invalidate();
     return () => {
       c.removeEventListener('change', onChange);
+      c.removeEventListener('start', onStart);
       c.dispose();
       controls.current = null;
     };
@@ -76,6 +83,21 @@ export function CameraRig({ sky }: { sky: SkyRef }) {
 
     const previous = lastRotation.current;
     lastRotation.current = state.earthRotationRad;
+
+    const { flight } = cameraActor.getSnapshot().context;
+    if (flight) {
+      // The target turns with the Earth, so the flight lands on the place, not beside it.
+      const to = targetWorldPosition(flight.target, state.earthRotationRad);
+      const t =
+        flight.durationMs === 0 ? 1 : (performance.now() - flight.startedAtMs) / flight.durationMs;
+      flightPose(flight.from, to, t, camera.position);
+      camera.lookAt(0, 0, 0);
+      c.update();
+      if (t >= 1) cameraActor.send({ type: 'ARRIVED' });
+      invalidate();
+      return;
+    }
+
     if (previous !== null && useSimulation.getState().cameraAnchor === 'earth') {
       const delta = state.earthRotationRad - previous;
       camera.position.applyAxisAngle(camera.up, delta);

@@ -1,4 +1,6 @@
 import { Suspense, lazy, useEffect } from 'react';
+import { LayerToggles } from '../features/geography/LayerToggles';
+import { SelectionCard } from '../features/geography/SelectionCard';
 import { Hud } from '../features/hud/Hud';
 import { synchroniseClock } from '../simulation/clockSync';
 import { useSimulation } from '../simulation/store';
@@ -44,6 +46,8 @@ export function App() {
       </div>
       <ErrorBoundary fallback={null}>
         <Hud />
+        <LayerToggles />
+        <SelectionCard />
       </ErrorBoundary>
     </main>
   );

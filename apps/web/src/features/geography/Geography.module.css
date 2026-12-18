@@ -19,10 +19,10 @@
 
 /* Selection card: top left on desktop, a bottom sheet on phones. */
 .card {
-  inset-block-start: var(--space-4);
+  inset-block-start: calc(var(--space-4) + 56px);
   inset-inline-start: var(--space-4);
   inline-size: min(340px, calc(100vw - 2 * var(--space-4)));
-  max-block-size: calc(100dvh - 2 * var(--space-4) - 120px);
+  max-block-size: calc(100dvh - 2 * var(--space-4) - 176px);
   overflow-y: auto;
   padding: 14px 16px;
 }
@@ -224,7 +224,47 @@
 
 @media (width < 640px) {
   .fly {
-    inset-block: var(--space-4) auto;
+    inset-block: calc(var(--space-3) + 112px) auto;
     inset-inline-start: var(--space-3);
   }
+}
+
+.welcomeActions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 14px 0 2px;
+}
+
+.primary,
+.secondary {
+  padding: 9px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.primary {
+  border-color: var(--color-accent);
+  background: rgb(255 255 255 / 6%);
+  font-weight: 600;
+}
+
+.primary:hover,
+.secondary:hover {
+  background: rgb(255 255 255 / 10%);
+}
+
+.primary:disabled,
+.secondary:disabled {
+  cursor: progress;
+  opacity: 0.6;
+}
+
+.card p + p {
+  margin-block-start: 8px;
 }

@@ -7,15 +7,20 @@
   "scripts": {
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
-    "typecheck": "tsc -p tsconfig.json",
-    "test": "vitest run"
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.worker.json --noEmit",
+    "test": "vitest run",
+    "db:migrate": "wrangler d1 migrations apply world-clock --local",
+    "db:seed": "wrangler d1 execute world-clock --local --file seed/places.sql"
   },
   "dependencies": {
+    "@hono/zod-openapi": "1.6.4",
     "@world-clock/core": "workspace:*",
-    "hono": "5.0.3"
+    "hono": "5.0.3",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "5.20261216.1",
+    "@types/node": "22.20.8",
     "vitest": "5.1.2",
     "wrangler": "4.176.0"
   }

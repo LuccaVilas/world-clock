@@ -42,7 +42,10 @@ interface HomeState {
   home: Home | null;
   /** True once the user confirmed or chose a home; the welcome is not shown again. */
   confirmed: boolean;
+  /** The next search result chosen becomes home (from the welcome card). */
+  choosing: boolean;
   setHome: (home: Home) => void;
+  setChoosing: (choosing: boolean) => void;
 }
 
 export const useHome = create<HomeState>()((set) => {
@@ -50,13 +53,17 @@ export const useHome = create<HomeState>()((set) => {
   return {
     home,
     confirmed: home !== null,
+    choosing: false,
+    setChoosing: (choosing) => {
+      set({ choosing });
+    },
     setHome: (next) => {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
       } catch {
         // Private mode: keep it for this visit.
       }
-      set({ home: next, confirmed: true });
+      set({ home: next, confirmed: true, choosing: false });
     },
   };
 });

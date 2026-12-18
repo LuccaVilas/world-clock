@@ -111,6 +111,21 @@ describe('region index on the shipped data', () => {
     expect(onDateLine).toBeGreaterThan(50);
   });
 
+  it.each([
+    ['CL', 'Chile'],
+    ['ID', 'Indonesia'],
+    ['FR', 'metropolitan France, not French Guiana'],
+    ['US', 'the contiguous states, not Alaska'],
+    ['AR', 'Argentina'],
+  ])('puts the label point of %s inside %s', (iso) => {
+    const i = index.countries.findIndex((c) => c.iso === iso);
+    const p = index.labelPoint('country', i);
+    expect(p).not.toBeNull();
+    expect(index.locate(p?.latDeg ?? 0, p?.lonDeg ?? 0).country?.iso).toBe(iso);
+    if (iso === 'FR') expect(p?.latDeg).toBeGreaterThan(41);
+    if (iso === 'US') expect(p?.latDeg).toBeLessThan(50);
+  });
+
   it('wraps longitudes before locating', () => {
     expect(index.locate(-34.6037, -58.3816 + 360).zone?.tzid).toBe(
       'America/Argentina/Buenos_Aires',
@@ -225,6 +240,17 @@ describe('region index on a synthetic topology', () => {
     expect(idx.countryNeighbors(1)).toEqual([0]);
     expect(idx.countryNeighbors(99)).toEqual([]);
     expect(idx.timeZoneBorders().length).toBeGreaterThan(0);
+  });
+
+  it('puts label points inside the polygon and away from holes', () => {
+    const a = idx.labelPoint('country', 0);
+    expect(a).not.toBeNull();
+    expect(idx.locate(a?.latDeg ?? 0, a?.lonDeg ?? 0).country?.a3).toBe('AAA');
+    expect(idx.locate(a?.latDeg ?? 0, a?.lonDeg ?? 0).zone?.tzid).toBe('Etc/GMT-1');
+    const b = idx.labelPoint('zone', 1);
+    expect(b?.lonDeg).toBeCloseTo(15, 0);
+    expect(b?.latDeg).toBeCloseTo(5, 0);
+    expect(idx.labelPoint('zone', 99)).toBeNull();
   });
 });
 

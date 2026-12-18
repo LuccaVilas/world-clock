@@ -10,6 +10,11 @@ export interface Source {
   license: string;
   attribution: string;
   interim: boolean;
+  /**
+   * False for sources republished in place (GeoNames updates its dumps daily): the hash is
+   * not checked but recorded next to the output, so every build says what it was made from.
+   */
+  pinned?: boolean;
   files?: Record<string, string>;
 }
 
@@ -44,8 +49,17 @@ export async function fetchSource(source: Source): Promise<string> {
     await writeFile(file, Buffer.from(await res.arrayBuffer()));
   }
   const digest = sha256(await readFile(file));
+  if (source.pinned === false) {
+    console.log(`  ${source.id} (unpinned) sha256 ${digest}`);
+    return file;
+  }
   if (digest !== source.sha256) {
     throw new Error(`SHA-256 mismatch for ${source.id}: expected ${source.sha256}, got ${digest}`);
   }
   return file;
+}
+
+/** SHA-256 of a downloaded source, for build records. */
+export async function sourceDigest(file: string): Promise<string> {
+  return sha256(await readFile(file));
 }

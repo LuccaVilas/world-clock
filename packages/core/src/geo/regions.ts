@@ -54,6 +54,8 @@ export interface RegionIndex {
    * Null when the group circles the whole parallel (near the poles, or at sea in Antarctica).
    */
   zoneSpanAlongParallel(latDeg: number, lonDeg: number): ParallelSpan | null;
+  /** A point well inside the zone's or country's largest part; null for an unknown index. */
+  labelPoint(layer: 'zone' | 'country', index: number): { latDeg: number; lonDeg: number } | null;
 }
 
 export interface ParallelSpan {
@@ -159,6 +161,88 @@ class PolygonLayer {
     }
     return best;
   }
+
+  /**
+   * A point well inside the owner's largest part, for the camera to fly to: the centre of a
+   * country's or zone's bounding box can fall in the sea (Chile, Indonesia) or in a neighbour.
+   * A coarse grid search for the inside point farthest from the outline (a cheap
+   * pole-of-inaccessibility), good to a few percent of the part's size.
+   */
+  labelPoint(owner: number): { lonDeg: number; latDeg: number } | null {
+    let largest: Rings | null = null;
+    let largestArea = 0;
+    for (const part of this.parts) {
+      if (part.owner !== owner) continue;
+      const area = sphericalRingArea(part.rings[0] ?? []);
+      if (area > largestArea) {
+        largest = part.rings;
+        largestArea = area;
+      }
+    }
+    if (!largest) return null;
+    const outer = largest[0] ?? [];
+    let minX = Infinity;
+    let minY = Infinity;
+    let maxX = -Infinity;
+    let maxY = -Infinity;
+    for (const [x = 0, y = 0] of outer) {
+      minX = Math.min(minX, x);
+      minY = Math.min(minY, y);
+      maxX = Math.max(maxX, x);
+      maxY = Math.max(maxY, y);
+    }
+    const kx = Math.cos((((minY + maxY) / 2) * Math.PI) / 180);
+    const N = 24;
+    let best: { lonDeg: number; latDeg: number; d: number } | null = null;
+    for (let i = 0; i < N; i++) {
+      for (let j = 0; j < N; j++) {
+        const x = minX + ((i + 0.5) / N) * (maxX - minX);
+        const y = minY + ((j + 0.5) / N) * (maxY - minY);
+        if (!inPolygon(largest, x, y)) continue;
+        const d = distanceToRings(largest, x, y, kx);
+        if (!best || d > best.d) best = { lonDeg: x, latDeg: y, d };
+      }
+    }
+    // Slivers thinner than a grid cell: fall back to any vertex of the outline.
+    if (!best) {
+      const [x = 0, y = 0] = outer[0] ?? [];
+      return { lonDeg: x, latDeg: y };
+    }
+    return { lonDeg: best.lonDeg, latDeg: best.latDeg };
+  }
+}
+
+/** Ring area in squared degrees, scaled by the cosine of its mean latitude: enough to compare parts. */
+function sphericalRingArea(ring: Position[]): number {
+  let sum = 0;
+  let latSum = 0;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [xi = 0, yi = 0] = ring[i] ?? [];
+    const [xj = 0, yj = 0] = ring[j] ?? [];
+    sum += (xj - xi) * (yi + yj);
+    latSum += yi;
+  }
+  const meanLat = ring.length > 0 ? latSum / ring.length : 0;
+  return Math.abs(sum / 2) * Math.cos((meanLat * Math.PI) / 180);
+}
+
+/** Smallest planar distance from (x, y) to any edge, with longitudes scaled by kx. */
+function distanceToRings(rings: Rings, x: number, y: number, kx: number): number {
+  let best = Infinity;
+  for (const ring of rings) {
+    for (let i = 1; i < ring.length; i++) {
+      const [x0 = 0, y0 = 0] = ring[i - 1] ?? [];
+      const [x1 = 0, y1 = 0] = ring[i] ?? [];
+      const ax = (x0 - x) * kx;
+      const ay = y0 - y;
+      const dx = (x1 - x0) * kx;
+      const dy = y1 - y0;
+      const len2 = dx * dx + dy * dy;
+      const t = len2 === 0 ? 0 : Math.max(0, Math.min(1, -(ax * dx + ay * dy) / len2));
+      best = Math.min(best, Math.hypot(ax + t * dx, ay + t * dy));
+    }
+  }
+  return best;
 }
 
 /**
@@ -340,6 +424,7 @@ export function createRegionIndex(zonesTopology: unknown, countriesTopology: unk
         widthDeg: east + west,
       };
     },
+    labelPoint: (layer, index) => (layer === 'zone' ? zoneLayer : countryLayer).labelPoint(index),
     countryBorders() {
       return toSegments(mesh(ct, countriesObject, (a, b) => a !== b).coordinates);
     },

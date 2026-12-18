@@ -8,6 +8,10 @@
   --color-accent: #7cc4ff;
   --color-day: #ffd27a;
   --color-night: #5b6cff;
+  /* Map layers: kept in sync with features/geography/colors.ts. */
+  --color-zone: #ffb547;
+  --color-country: #9fd0ff;
+  --color-border-line: #e8eef7;
 
   --font-sans: 'Geist', system-ui, sans-serif;
   --font-mono: 'Geist Mono', ui-monospace, monospace;

@@ -67,6 +67,8 @@ export interface ParallelSpan {
 
 type Area = Polygon | MultiPolygon;
 type Rings = Position[][];
+/** A lon/lat pair; parts and rings come from topojson, which always gives both. */
+type Point = [number, number];
 
 /** Even-odd ray casting in the lon/lat plane, valid because no ring crosses ±180°. */
 function inRing(ring: Position[], x: number, y: number): boolean {
@@ -173,19 +175,20 @@ class PolygonLayer {
     let largestArea = 0;
     for (const part of this.parts) {
       if (part.owner !== owner) continue;
-      const area = sphericalRingArea(part.rings[0] ?? []);
+      const area = sphericalRingArea(part.rings[0] as Position[]);
       if (area > largestArea) {
         largest = part.rings;
         largestArea = area;
       }
     }
     if (!largest) return null;
-    const outer = largest[0] ?? [];
+    const outer = largest[0] as Position[];
     let minX = Infinity;
     let minY = Infinity;
     let maxX = -Infinity;
     let maxY = -Infinity;
-    for (const [x = 0, y = 0] of outer) {
+    for (const position of outer) {
+      const [x, y] = position as Point;
       minX = Math.min(minX, x);
       minY = Math.min(minY, y);
       maxX = Math.max(maxX, x);
@@ -205,7 +208,7 @@ class PolygonLayer {
     }
     // Slivers thinner than a grid cell: fall back to any vertex of the outline.
     if (!best) {
-      const [x = 0, y = 0] = outer[0] ?? [];
+      const [x, y] = outer[0] as Point;
       return { lonDeg: x, latDeg: y };
     }
     return { lonDeg: best.lonDeg, latDeg: best.latDeg };
@@ -217,12 +220,12 @@ function sphericalRingArea(ring: Position[]): number {
   let sum = 0;
   let latSum = 0;
   for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
-    const [xi = 0, yi = 0] = ring[i] ?? [];
-    const [xj = 0, yj = 0] = ring[j] ?? [];
+    const [xi, yi] = ring[i] as Point;
+    const [xj, yj] = ring[j] as Point;
     sum += (xj - xi) * (yi + yj);
     latSum += yi;
   }
-  const meanLat = ring.length > 0 ? latSum / ring.length : 0;
+  const meanLat = latSum / ring.length;
   return Math.abs(sum / 2) * Math.cos((meanLat * Math.PI) / 180);
 }
 
@@ -231,8 +234,8 @@ function distanceToRings(rings: Rings, x: number, y: number, kx: number): number
   let best = Infinity;
   for (const ring of rings) {
     for (let i = 1; i < ring.length; i++) {
-      const [x0 = 0, y0 = 0] = ring[i - 1] ?? [];
-      const [x1 = 0, y1 = 0] = ring[i] ?? [];
+      const [x0, y0] = ring[i - 1] as Point;
+      const [x1, y1] = ring[i] as Point;
       const ax = (x0 - x) * kx;
       const ay = y0 - y;
       const dx = (x1 - x0) * kx;

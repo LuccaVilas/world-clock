@@ -7,6 +7,20 @@ import { expect, test } from '@playwright/test';
 const THIRD_PARTY_NOISE = [/THREE\.Clock: This module has been deprecated/, /GL Driver Message/];
 const isOwnMessage = (text: string) => !THIRD_PARTY_NOISE.some((re) => re.test(text));
 
+/**
+ * `vite preview` runs without the API, so the time endpoint is answered here. The suite must not
+ * depend on whether a local wrangler happens to be listening on :8787.
+ */
+test.beforeEach(async ({ page }) => {
+  await page.route('**/v1/time', (route) =>
+    route.fulfill({
+      status: 200,
+      headers: { 'cache-control': 'no-store' },
+      json: { serverTimeMs: Date.now() },
+    }),
+  );
+});
+
 test.describe('living globe', () => {
   test('renders the globe with no console errors', async ({ page }) => {
     const errors: string[] = [];
@@ -23,9 +37,7 @@ test.describe('living globe', () => {
     // Let textures and the star catalogue arrive.
     await page.waitForLoadState('networkidle');
 
-    // `vite preview` serves no API: the failed /v1/time requests and the host-clock
-    // fallback are expected here and covered by unit tests.
-    expect(errors.filter((e) => !e.includes('404'))).toEqual([]);
+    expect(errors).toEqual([]);
   });
 
   test('keeps the camera anchor toggle reachable by keyboard', async ({ page }) => {
@@ -37,6 +49,9 @@ test.describe('living globe', () => {
   });
 
   test('derives the clock from absolute time after the tab sleeps', async ({ page }) => {
+    // No server time here: the fake page clock is the only source of truth.
+    await page.unroute('**/v1/time');
+    await page.route('**/v1/time', (route) => route.abort());
     await page.clock.install({ time: new Date('2026-12-17T21:00:00Z') });
     await page.goto('/');
     const time = page.getByRole('region', { name: 'Tu hora local' }).locator('time');

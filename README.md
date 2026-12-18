@@ -9,7 +9,7 @@ every clock is derived from real data and the current instant. Leave it open for
 will watch the Earth complete a rotation and the terminator sweep across the continents, exactly
 as it happens.
 
-> **Status:** early development (milestone 0 of 5). See the [roadmap](#roadmap).
+> **Status:** early development (milestone 1 of 5). See the [roadmap](#roadmap).
 
 ## Highlights
 
@@ -54,7 +54,7 @@ pnpm dev:api    # API on http://localhost:8787
 ## Roadmap
 
 - [x] **M0 — Foundations:** monorepo, strict tooling, CI, docs
-- [ ] **M1 — Time and astronomy core:** clock sync, offsets and DST, Sun, Moon, twilight
+- [x] **M1 — Time and astronomy core:** clock sync, offsets and DST, Sun, Moon, twilight
 - [ ] **M2 — Living globe:** 3D scene, day/night shader, real star field, camera state machine
 - [ ] **M3 — Geography:** data pipeline, borders and time zones, picking, camera flights
 - [ ] **M4 — Information and search:** API, search, onboarding, place panel, distances

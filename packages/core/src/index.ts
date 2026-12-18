@@ -1,3 +1,4 @@
+// Time
 export type { Clock, ClockSample } from './time/clock';
 export {
   bestClockOffset,
@@ -5,3 +6,44 @@ export {
   createSystemClock,
   estimateClockOffset,
 } from './time/clock';
+export { getTemporal } from './time/temporal';
+export type { LocalDateTime, ZoneSnapshot, ZoneTransition } from './time/zone';
+export {
+  calendarDayDifference,
+  formatUtcOffset,
+  isValidTimeZone,
+  nextTransition,
+  offsetDifferenceMinutes,
+  offsetMinutesAt,
+  standardOffsetMinutes,
+  zoneSnapshot,
+} from './time/zone';
+
+// Astronomy
+export { normalizeDegrees, normalizeLongitude } from './astronomy/angles';
+export type { DayPhase, SolarCrossing } from './astronomy/daylight';
+export {
+  SUNRISE_ALTITUDE_DEG,
+  TWILIGHT,
+  apparentSolarTimeMinutes,
+  dayPhase,
+  solarCrossings,
+  solarTransit,
+} from './astronomy/daylight';
+export { DELTA_T_SECONDS, julianCenturiesTT, julianDay } from './astronomy/julian';
+export type { MoonState } from './astronomy/moon';
+export { moonState } from './astronomy/moon';
+export { gastDegrees, gmstDegrees } from './astronomy/sidereal';
+export type { EquatorialPosition, GeoPoint, SunPosition } from './astronomy/sun';
+export {
+  elevationFromSubPoint,
+  solarElevation,
+  subPoint,
+  subsolarPoint,
+  sunPosition,
+  sunPositionAt,
+} from './astronomy/sun';
+
+// Geo
+export type { Vec3 } from './geo/vector';
+export { angularDistanceDeg, toUnitVector } from './geo/vector';

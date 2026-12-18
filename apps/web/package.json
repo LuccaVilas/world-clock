@@ -14,7 +14,8 @@
   "dependencies": {
     "@world-clock/core": "workspace:*",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "temporal-polyfill": "1.0.9"
   },
   "devDependencies": {
     "@testing-library/react": "16.3.3",

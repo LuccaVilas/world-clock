@@ -1,0 +1,34 @@
+{
+  "$comment": "Every dataset the pipeline downloads, pinned by URL and SHA-256. Interim sources are marked and replaced in milestone 3.",
+  "sources": [
+    {
+      "id": "earth-textures",
+      "url": "https://registry.npmjs.org/three-globe/-/three-globe-2.45.7.tgz",
+      "sha256": "2c633a6c4ca0921985e01e8920c8b7f48485484f5fe664e4f6ec21107734e18f",
+      "license": "MIT (package); imagery derived from NASA Blue Marble and Earth at Night, public domain",
+      "attribution": "NASA Earth Observatory, via three-globe by Vasco Asturiano",
+      "interim": true,
+      "files": {
+        "day": "package/example/img/earth-blue-marble.jpg",
+        "night": "package/example/img/earth-night.jpg",
+        "water": "package/example/img/earth-water.png"
+      }
+    },
+    {
+      "id": "moon-texture",
+      "url": "https://raw.githubusercontent.com/mrdoob/three.js/3fd1b8ca6599f9df1a47e546dfc985fd2ac21a8e/examples/textures/planets/moon_1024.jpg",
+      "sha256": "fcb0f1f5548e6e18d40063dd55c6aacd3daedf2407b181dab85b61e22bf9fe57",
+      "license": "MIT (three.js examples)",
+      "attribution": "three.js examples",
+      "interim": true
+    },
+    {
+      "id": "stars",
+      "url": "https://raw.githubusercontent.com/ofrohn/d3-celestial/7e720a3de062059d4c5400a379146a601d9010e0/data/stars.6.json",
+      "sha256": "0297b8fa3adfbce1dc26566f61c4abcc1df4f29c6a28729ca06b56d1c6d25602",
+      "license": "BSD-3-Clause",
+      "attribution": "d3-celestial by Olaf Frohn (Hipparcos-based catalogue to magnitude 6)",
+      "interim": false
+    }
+  ]
+}

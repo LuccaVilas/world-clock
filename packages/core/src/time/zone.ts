@@ -32,7 +32,10 @@ export interface ZoneSnapshot {
 }
 
 function zoned(timeZone: string, instantMs: number) {
-  return getTemporal().Instant.fromEpochMilliseconds(instantMs).toZonedDateTimeISO(timeZone);
+  // Temporal only accepts whole milliseconds.
+  return getTemporal()
+    .Instant.fromEpochMilliseconds(Math.floor(instantMs))
+    .toZonedDateTimeISO(timeZone);
 }
 
 /** Whether `timeZone` is an IANA identifier known to the runtime. */

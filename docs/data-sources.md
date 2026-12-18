@@ -13,6 +13,23 @@ reproducibly: the same `sources.json` always produces byte-identical output.
 | Yale Bright Star Catalogue      | BSC5                                                       | Star field                                   |
 | JPL Horizons                    | Ephemerides 2020–2030                                      | Test fixtures only                           |
 
+## Current pipeline outputs (milestone 2)
+
+`pnpm data:build` downloads each source listed in `packages/data/sources.json`, checks its
+SHA-256, and writes:
+
+| Output                                                              | Size           |
+| ------------------------------------------------------------------- | -------------- |
+| `textures/earth-day-{1024,4096}.webp`                               | 68 kB / 703 kB |
+| `textures/earth-lights-{1024,4096}.webp` (city lights, one channel) | 12 kB / 141 kB |
+| `textures/earth-water-2048.webp` (ocean mask for sun glint)         | 126 kB         |
+| `textures/moon-1024.webp`                                           | 237 kB         |
+| `data/stars.bin` (RA, Dec, magnitude, B−V as float32)               | 81 kB          |
+
+Earth and Moon textures are interim stand-ins from npm and GitHub, because the development
+environment cannot reach NASA servers; milestone 3 moves the download to CI and switches to
+the NASA originals.
+
 ## Keeping time-zone data current
 
 IANA publishes several tzdb releases per year. A scheduled workflow compares the published

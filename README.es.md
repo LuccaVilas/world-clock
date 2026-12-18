@@ -8,7 +8,7 @@ World Clock es un globo interactivo donde cada zona de luz, cada límite horario
 derivan de datos reales y del instante actual. Si lo dejás abierto 24 horas, vas a ver a la Tierra
 completar una rotación y al terminador recorrer los continentes, tal como sucede.
 
-> **Estado:** desarrollo temprano (hito 1 de 5).
+> **Estado:** desarrollo temprano (hito 2 de 5).
 
 - **Astronomía real:** rotación por tiempo sidéreo, punto subsolar por efemérides y Luna
   calculada de forma independiente, validadas contra JPL Horizons de la NASA.

@@ -7,6 +7,11 @@ describe('createSystemClock', () => {
     expect(clock.now()).toBe(820_000);
   });
 
+  it('returns whole milliseconds even with a fractional offset', () => {
+    expect(createSystemClock(0.5, () => 10).now()).toBe(11);
+    expect(Number.isInteger(createSystemClock(-12.25, () => 1000).now())).toBe(true);
+  });
+
   it('defaults to no offset', () => {
     const clock = createSystemClock(undefined, () => 42);
     expect(clock.now()).toBe(42);

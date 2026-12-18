@@ -1,6 +1,11 @@
 /**
- * Data pipeline entry point. Implemented in milestone 3:
- * download → verify hashes → simplify topology-preserving → split at the
- * antimeridian → pack binaries + spatial index → compress textures → seed D1.
+ * Reproducible data pipeline: download pinned sources, verify their hashes, and write
+ * optimised assets into apps/web/public. Run with `pnpm data:build`.
  */
-console.log('Data pipeline not implemented yet (milestone 3).');
+import { loadSources } from './lib/sources.ts';
+import { buildStars } from './stars.ts';
+import { buildTextures } from './textures.ts';
+
+const sources = await loadSources();
+await buildStars(sources);
+await buildTextures(sources);

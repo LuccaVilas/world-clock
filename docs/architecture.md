@@ -18,10 +18,32 @@ clocks — instead of accumulating frame deltas. This is what makes a throttled 
 
 The clock is injectable: tests and the time-travel timeline supply their own instant.
 
+## Scene frame
+
+The scene is a celestial frame (equator of date): +X points to the vernal equinox, +Y to the
+celestial north pole. The Sun, the Moon and 5,044 stars are placed by their real right ascension
+and declination; the Earth mesh turns inside that frame by Greenwich apparent sidereal time. Unit
+tests check that the subsolar point faces the Sun exactly and that the Earth completes one
+rotation against the stars per sidereal day.
+
+Distances to the Sun (40 Earth radii) and Moon (4) are compressed so both can be on screen;
+directions are exact and the interface says so.
+
+## Rendering budget
+
+The canvas renders on demand: once per second while idle (the Earth turns 0.004° per second)
+and at full rate during interaction. Paused tabs resume correct on their first frame because
+the scene derives from absolute time. Textures load small first (1024 px) and sharpen to
+4096 px. The 3D scene is code-split from the interface, and three.js, React and
+astronomy-engine sit in separate long-lived chunks.
+
 ## Camera
 
-Camera behaviour is a state machine (free, flying, anchored, cloud transition) so that concurrent
-animations cannot fight each other.
+Orbit, zoom and inertia (OrbitControls, no panning). The camera is either fixed in space —
+watch the planet turn — or anchored to the Earth. The opening view stays near the user's region
+and frames the real Sun and Moon when the geometry of the moment allows it. Camera flights and
+the cloud transition arrive in milestone 3 as a state machine, so that concurrent animations
+cannot fight each other.
 
 ## Heavy computation
 

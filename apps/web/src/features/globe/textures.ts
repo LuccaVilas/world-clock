@@ -1,16 +1,29 @@
 import { useEffect, useState } from 'react';
-import { LinearFilter, SRGBColorSpace, type Texture, TextureLoader } from 'three';
+import { LinearFilter, NearestFilter, SRGBColorSpace, type Texture, TextureLoader } from 'three';
 
 const loader = new TextureLoader();
 
-function load(url: string, srgb: boolean): Promise<Texture> {
+interface TextureOptions {
+  /** Colour imagery in sRGB. Off for masks and data. */
+  srgb?: boolean;
+  /** Exact texel values (e.g. region ids): no filtering, no mipmaps. */
+  data?: boolean;
+}
+
+function load(url: string, { srgb = true, data = false }: TextureOptions): Promise<Texture> {
   return new Promise((resolve, reject) => {
     loader.load(
       url,
       (texture) => {
-        if (srgb) texture.colorSpace = SRGBColorSpace;
-        texture.anisotropy = 8;
-        texture.minFilter = LinearFilter;
+        if (data) {
+          texture.minFilter = NearestFilter;
+          texture.magFilter = NearestFilter;
+          texture.generateMipmaps = false;
+        } else {
+          if (srgb) texture.colorSpace = SRGBColorSpace;
+          texture.anisotropy = 8;
+          texture.minFilter = LinearFilter;
+        }
         resolve(texture);
       },
       undefined,
@@ -27,7 +40,7 @@ function load(url: string, srgb: boolean): Promise<Texture> {
  */
 export function useProgressiveTexture(
   urls: readonly string[],
-  { srgb = true }: { srgb?: boolean } = {},
+  { srgb = true, data = false }: TextureOptions = {},
 ): Texture | null {
   const [texture, setTexture] = useState<Texture | null>(null);
   const key = urls.join('|');
@@ -37,7 +50,7 @@ export function useProgressiveTexture(
     void (async () => {
       for (const url of key.split('|')) {
         try {
-          const next = await load(url, srgb);
+          const next = await load(url, { srgb, data });
           if (run.cancelled) {
             next.dispose();
             return;
@@ -54,6 +67,6 @@ export function useProgressiveTexture(
       run.cancelled = true;
       current?.dispose();
     };
-  }, [key, srgb]);
+  }, [key, srgb, data]);
   return texture;
 }

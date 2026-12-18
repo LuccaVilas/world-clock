@@ -1,7 +1,12 @@
 import { subsolarPoint } from '@world-clock/core';
 import { Euler, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
-import { computeSkyState, equatorialToScene, geographicToEarthLocal } from './frames';
+import {
+  computeSkyState,
+  earthLocalToGeographic,
+  equatorialToScene,
+  geographicToEarthLocal,
+} from './frames';
 
 const DAY = 86_400_000;
 const SIDEREAL_DAY = 86_164_090.5;
@@ -66,5 +71,21 @@ describe('24 hours of simulation', () => {
     const degrees = a.angleTo(b) * (180 / Math.PI);
     expect(degrees).toBeGreaterThan(10);
     expect(degrees).toBeLessThan(16);
+  });
+});
+
+describe('geographic round trip', () => {
+  it.each([
+    [0, 0],
+    [-34.6037, -58.3816],
+    [51.5, -0.12],
+    [-18.14, 178.44],
+    [64.73, -177.5],
+    [89.9, 45],
+  ])('recovers %f, %f from the Earth-local vector', (lat, lon) => {
+    const v = geographicToEarthLocal(lat, lon).multiplyScalar(1.7);
+    const back = earthLocalToGeographic(v);
+    expect(back.latDeg).toBeCloseTo(lat, 9);
+    expect(back.lonDeg).toBeCloseTo(lon, 9);
   });
 });

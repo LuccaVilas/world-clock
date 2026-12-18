@@ -4,6 +4,8 @@ import type { LocateResult } from './regions';
 export interface Selection extends LocateResult {
   latDeg: number;
   lonDeg: number;
+  /** A place name when the selection came from search; clicks only know the country. */
+  name?: string;
 }
 
 export interface Layers {

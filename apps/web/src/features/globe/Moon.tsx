@@ -2,12 +2,8 @@ import { useFrame } from '@react-three/fiber';
 import { useRef } from 'react';
 import type { Mesh } from 'three';
 import { useProgressiveTexture } from './textures';
+import { MOON_DISTANCE, MOON_RADIUS } from './scale';
 import type { SkyRef } from './useSky';
-
-/** Moon radius in Earth radii (real ratio). */
-const MOON_RADIUS = 0.2727;
-/** Distance in Earth radii. Compressed from ~60 so the Moon stays in view; the direction is real. */
-export const MOON_DISTANCE = 4;
 
 export function Moon({ sky }: { sky: SkyRef }) {
   const mesh = useRef<Mesh>(null);

@@ -227,3 +227,42 @@ describe('region index on a synthetic topology', () => {
     expect(idx.timeZoneBorders().length).toBeGreaterThan(0);
   });
 });
+
+describe('distances on the shipped data', () => {
+  it('measures the distance to the nearest zone boundary', () => {
+    // Mid-ocean nautical zones are 15° wide bands bounded by meridians at 7.5° + n·15°.
+    // At 40°N 135°W, far from any island, the nearest boundary is a meridian 7.5° away:
+    // asin(cos 40° · sin 7.5°) of arc on the sphere.
+    const expected =
+      Math.asin(Math.cos((40 * Math.PI) / 180) * Math.sin((7.5 * Math.PI) / 180)) * 6371.0088;
+    const km = index.distanceToZoneBorderKm(40, -135) ?? 0;
+    expect(Math.abs(km - expected)).toBeLessThan(2);
+  });
+
+  it('measures a sea zone as exactly 15° wide along its parallel', () => {
+    const span = index.zoneSpanAlongParallel(40, -135);
+    expect(span?.widthDeg).toBeCloseTo(15, 2);
+    expect(span?.westLonDeg).toBeCloseTo(-142.5, 2);
+    expect(span?.eastLonDeg).toBeCloseTo(-127.5, 2);
+  });
+
+  it('finds wide land zones much wider than 15°', () => {
+    // China keeps a single clock across far more than one theoretical 15° zone.
+    const span = index.zoneSpanAlongParallel(39.9042, 116.4074);
+    expect(span?.widthDeg).toBeGreaterThan(15);
+  });
+
+  it('returns null on an empty index', () => {
+    const empty = {
+      type: 'Topology',
+      objects: {
+        zones: { type: 'GeometryCollection', geometries: [] },
+        countries: { type: 'GeometryCollection', geometries: [] },
+      },
+      arcs: [],
+    };
+    const idx = createRegionIndex(empty, empty);
+    expect(idx.distanceToZoneBorderKm(0, 0)).toBeNull();
+    expect(idx.zoneSpanAlongParallel(0, 0)).toBeNull();
+  });
+});

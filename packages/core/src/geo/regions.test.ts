@@ -252,6 +252,51 @@ describe('region index on a synthetic topology', () => {
     expect(b?.latDeg).toBeCloseTo(5, 0);
     expect(idx.labelPoint('zone', 99)).toBeNull();
   });
+
+  it('labels the largest part, and falls back to a vertex for slivers', () => {
+    const square = (x0: number, y0: number, size: number) => [
+      [x0, y0],
+      [x0 + size, y0],
+      [x0 + size, y0 + size],
+      [x0, y0 + size],
+      [x0, y0],
+    ];
+    const topology = {
+      type: 'Topology',
+      // A 10° frame only 0.001° wide (outer ring and hole), a 2° square and a 0.5° square.
+      arcs: [
+        square(0, 0, 10),
+        square(0.001, 0.001, 9.998).reverse(),
+        square(40, 0, 2),
+        square(50, 0, 0.5),
+      ],
+      objects: {
+        zones: {
+          type: 'GeometryCollection',
+          geometries: [
+            { type: 'Polygon', arcs: [[0], [1]], properties: { tzid: 'Etc/GMT-1', group: 0 } },
+            {
+              type: 'MultiPolygon',
+              arcs: [[[3]], [[2]]],
+              properties: { tzid: 'Etc/GMT-2', group: 1 },
+            },
+          ],
+        },
+      },
+    };
+    const none = {
+      type: 'Topology',
+      arcs: [],
+      objects: { countries: { type: 'GeometryCollection', geometries: [] } },
+    };
+    const s = createRegionIndex(topology, none);
+    // Every grid point falls in the hole, so the first vertex of the outline is used.
+    expect(s.labelPoint('zone', 0)).toEqual({ lonDeg: 0, latDeg: 0 });
+    // The 2° square outweighs the 0.5° one, whatever their order.
+    const p = s.labelPoint('zone', 1);
+    expect(p?.lonDeg).toBeGreaterThan(40);
+    expect(p?.lonDeg).toBeLessThan(42);
+  });
 });
 
 describe('distances on the shipped data', () => {

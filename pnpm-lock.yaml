@@ -124,6 +124,9 @@ importers:
       flatbush:
         specifier: 4.10.0
         version: 4.10.0
+      geographiclib-geodesic:
+        specifier: 2.2.0
+        version: 2.2.0
       topojson-client:
         specifier: 3.1.0
         version: 3.1.0
@@ -155,6 +158,9 @@ importers:
       '@types/node':
         specifier: 22.20.8
         version: 22.20.8
+      flag-icons:
+        specifier: 7.9.0
+        version: 7.9.0
       mapshaper:
         specifier: 0.8.23
         version: 0.8.23(@types/geojson@7946.0.16)(@types/node@22.20.8)
@@ -1971,6 +1977,9 @@ packages:
   find-up@5.0.0:
     resolution: {integrity: sha512-78/PXT1wlLLDgTzDs7sjq9hzz0vXD+zn+7wypEe4fXQxCmdmqfGsEPQxmiCSQI3ajFV91bVSsvNtrJRiW6nGng==}
     engines: {node: '>=10'}
+
+  flag-icons@7.9.0:
+    resolution: {integrity: sha512-xI+DWCqwN7gDPcy9at1KzCOge0u3hIXKLEGmS81HYX62Vt5UCnIcp79OEWR+Y82ph8qdxags+llZfJPoEOuwRg==}
 
   flat-cache@6.1.23:
     resolution: {integrity: sha512-f++BY9pTk+983xK1FLzlLpmM0i0z+jHmx3QESGkURMXujQZz1k5wzwX6hjnQ8goaD0B+sYnDK1yZ6MTyZfUaqA==}
@@ -4889,6 +4898,8 @@ snapshots:
     dependencies:
       locate-path: 6.0.0
       path-exists: 4.0.0
+
+  flag-icons@7.9.0: {}
 
   flat-cache@6.1.23:
     dependencies:

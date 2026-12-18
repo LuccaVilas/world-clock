@@ -5,12 +5,16 @@
 import { Vector3 } from 'three';
 import { assign, createActor, setup } from 'xstate';
 
-export interface FlightTarget {
-  latDeg: number;
-  lonDeg: number;
-  /** Final distance from the Earth's centre, in Earth radii. */
-  distance: number;
-}
+/** A place on the globe (turns with the Earth) or a fixed point in space. */
+export type FlightTarget =
+  | {
+      kind: 'place';
+      latDeg: number;
+      lonDeg: number;
+      /** Final distance from the Earth's centre, in Earth radii. */
+      distance: number;
+    }
+  | { kind: 'space'; position: Vector3 };
 
 export interface Flight {
   target: FlightTarget;

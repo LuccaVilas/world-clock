@@ -51,7 +51,7 @@ describe('timing', () => {
 
 describe('camera machine', () => {
   const flight = {
-    target: { latDeg: -34.6, lonDeg: -58.4, distance: 2.6 },
+    target: { kind: 'place' as const, latDeg: -34.6, lonDeg: -58.4, distance: 2.6 },
     from: new Vector3(5, 0, 0),
     startedAtMs: 0,
     durationMs: 1000,

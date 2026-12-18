@@ -6,8 +6,9 @@
  * time-zone boundary, and the two only coincide where a country chose to make them coincide.
  */
 import Flatbush from 'flatbush';
-import type { GeoJsonProperties, MultiLineString, MultiPolygon, Polygon, Position } from 'geojson';
+import type { GeoJsonProperties, MultiPolygon, Polygon, Position } from 'geojson';
 import { feature, mesh, neighbors } from 'topojson-client';
+import { nearestSegmentKm } from './geodesic';
 import type { GeometryCollection, Topology } from 'topojson-specification';
 
 export interface ZoneProperties {
@@ -46,6 +47,20 @@ export interface RegionIndex {
   timeZoneBorders(): SegmentList;
   /** Land borders between countries (coastlines come from the imagery). */
   countryBorders(): SegmentList;
+  /** Distance to the nearest boundary of the point's zone group, km (spherical, ±0.5%). */
+  distanceToZoneBorderKm(latDeg: number, lonDeg: number): number | null;
+  /**
+   * How far the point's zone group extends east and west along its parallel.
+   * Null when the group circles the whole parallel (near the poles, or at sea in Antarctica).
+   */
+  zoneSpanAlongParallel(latDeg: number, lonDeg: number): ParallelSpan | null;
+}
+
+export interface ParallelSpan {
+  westLonDeg: number;
+  eastLonDeg: number;
+  /** Width in degrees of longitude, i.e. compare with 15° for a theoretical hour zone. */
+  widthDeg: number;
 }
 
 type Area = Polygon | MultiPolygon;
@@ -258,6 +273,35 @@ export function createRegionIndex(zonesTopology: unknown, countriesTopology: unk
   }
   const countryAdjacency = neighbors(countriesObject.geometries);
 
+  let zoneBorders: SegmentList | null = null;
+  const timeZoneBorders = () => {
+    zoneBorders ??= toSegments([
+      ...mesh(zt, zonesObject, (a, b) => a !== b && groupOf(a) !== groupOf(b)).coordinates,
+      ...dateLine,
+    ]);
+    return zoneBorders;
+  };
+
+  // Walks along the parallel until the group changes, then bisects to ~100 m.
+  const edge = (lat: number, lon: number, group: number, direction: 1 | -1) => {
+    const STEP = 0.1;
+    let inside = 0;
+    for (let d = STEP; d <= 360; d += STEP) {
+      if (groupAt(lat, wrapLongitude(lon + direction * d)) !== group) {
+        let lo = inside;
+        let hi = d;
+        while (hi - lo > 1e-3) {
+          const mid = (lo + hi) / 2;
+          if (groupAt(lat, wrapLongitude(lon + direction * mid)) === group) lo = mid;
+          else hi = mid;
+        }
+        return lo;
+      }
+      inside = d;
+    }
+    return null;
+  };
+
   return {
     zones,
     countries,
@@ -278,13 +322,23 @@ export function createRegionIndex(zonesTopology: unknown, countriesTopology: unk
     },
     groupNeighbors: (group) => [...(groupAdjacency[group] ?? [])].sort((a, b) => a - b),
     countryNeighbors: (country) => [...(countryAdjacency[country] ?? [])].sort((a, b) => a - b),
-    timeZoneBorders() {
-      const inner: MultiLineString = mesh(
-        zt,
-        zonesObject,
-        (a, b) => a !== b && groupOf(a) !== groupOf(b),
-      );
-      return toSegments([...inner.coordinates, ...dateLine]);
+    timeZoneBorders: () => timeZoneBorders().slice(),
+    distanceToZoneBorderKm(latDeg, lonDeg) {
+      const segments = timeZoneBorders();
+      return segments.length === 0 ? null : nearestSegmentKm({ latDeg, lonDeg }, segments);
+    },
+    zoneSpanAlongParallel(latDeg, lonDeg) {
+      const lon = wrapLongitude(lonDeg);
+      const group = groupAt(latDeg, lon);
+      if (group < 0) return null;
+      const east = edge(latDeg, lon, group, 1);
+      const west = edge(latDeg, lon, group, -1);
+      if (east === null || west === null) return null;
+      return {
+        westLonDeg: wrapLongitude(lon - west),
+        eastLonDeg: wrapLongitude(lon + east),
+        widthDeg: east + west,
+      };
     },
     countryBorders() {
       return toSegments(mesh(ct, countriesObject, (a, b) => a !== b).coordinates);

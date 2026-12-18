@@ -35,6 +35,14 @@ const api = {
       countryNeighbors: hit.country ? idx.countryNeighbors(hit.country.index) : [],
     };
   },
+  /** Slower measurements for the place panel, asked for separately from the hit itself. */
+  async measure(latDeg: number, lonDeg: number) {
+    const idx = await getIndex();
+    return {
+      zoneBorderKm: idx.distanceToZoneBorderKm(latDeg, lonDeg),
+      span: idx.zoneSpanAlongParallel(latDeg, lonDeg),
+    };
+  },
   async borders() {
     const idx = await getIndex();
     const timeZones = idx.timeZoneBorders();

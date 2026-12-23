@@ -12,5 +12,5 @@ World Clock is built on open data. Each source keeps its own license.
 | Earth textures       | NASA Blue Marble and Black Marble, [NASA Earth Observatory](https://earthobservatory.nasa.gov/)                                                                            | Public domain (NASA)                                      |
 | Star catalogue       | Yale Bright Star Catalogue                                                                                                                                                 | Public domain                                             |
 
-Sources are added to the product as each milestone lands; this file is updated in the same pull
-request that introduces a source.
+_Interim_ sources are stand-ins until the data pipeline can fetch the originals from NASA in
+CI (milestone 3). Sources are added to this file in the same pull request that introduces them.

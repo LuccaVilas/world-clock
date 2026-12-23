@@ -131,6 +131,12 @@ describe('standardOffsetMinutes', () => {
   });
 });
 
+describe('fractional instants', () => {
+  it('are accepted and truncated to the millisecond', () => {
+    expect(offsetMinutesAt('Asia/Kolkata', 1_766_000_000_000.7)).toBe(330);
+  });
+});
+
 describe('isValidTimeZone', () => {
   it('accepts IANA identifiers and rejects anything else', () => {
     expect(isValidTimeZone('Asia/Kathmandu')).toBe(true);

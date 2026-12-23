@@ -11,9 +11,12 @@ export interface Clock {
   now(): number;
 }
 
-/** Reads the host clock, corrected by a known offset to an authoritative source. */
+/**
+ * Reads the host clock, corrected by a known offset to an authoritative source.
+ * Always returns whole milliseconds: offsets are estimated from midpoints and can be fractional.
+ */
 export function createSystemClock(offsetMs = 0, read: () => number = Date.now): Clock {
-  return { now: () => read() + offsetMs };
+  return { now: () => Math.round(read() + offsetMs) };
 }
 
 /** A clock frozen at a given instant. Intended for tests and deterministic rendering. */

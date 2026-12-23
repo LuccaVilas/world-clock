@@ -10,6 +10,7 @@
     "test": "echo \"no tests yet (pipeline lands in milestone 3)\""
   },
   "devDependencies": {
-    "@types/node": "22.20.8"
+    "@types/node": "22.20.8",
+    "sharp": "0.35.6"
   }
 }

@@ -12,6 +12,8 @@ export default defineConfig({
     : 'list',
   use: {
     baseURL: 'http://localhost:4173',
+    // The suite checks the Spanish interface; a Spanish locale selects it.
+    locale: 'es-AR',
     // WebGL in headless CI runs on SwiftShader, Chrome's software renderer.
     launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] },
   },

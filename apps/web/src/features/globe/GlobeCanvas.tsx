@@ -1,12 +1,12 @@
 import { Canvas, useThree } from '@react-three/fiber';
 import { useEffect } from 'react';
 import { ACESFilmicToneMapping } from 'three';
-import { regions } from '../geography/regions';
+import { selectPlace } from '../geography/selectPlace';
 import { useSelection } from '../geography/selection';
+import { parsePlaceParams, withPlaceParams } from '../geography/url';
 import { CameraRig } from './CameraRig';
 import { CloudVeil } from './CloudVeil';
 import { Earth } from './Earth';
-import { flyTo } from './flyTo';
 import { Moon } from './Moon';
 import { Stars } from './Stars';
 import { Sun } from './Sun';
@@ -31,28 +31,23 @@ function IdleTicker({ intervalMs = 1000 }: { intervalMs?: number }) {
 
 function Scene() {
   const sky = useSkyDriver();
-  const camera = useThree((s) => s.camera);
-
-  // A click flies to the place at once; the worker names it a moment later.
-  const onPick = (latDeg: number, lonDeg: number) => {
-    const state = sky.current;
-    if (state) flyTo(camera, { latDeg, lonDeg }, state.earthRotationRad);
-    regions()
-      .locate(latDeg, lonDeg)
-      .then((hit) => {
-        useSelection.getState().select({ ...hit, latDeg, lonDeg });
-      })
-      .catch((error: unknown) => {
-        console.error(error);
-      });
-  };
+  // A shared link opens on its place; afterwards the address follows the selection.
+  useEffect(() => {
+    const place = parsePlaceParams(window.location.search);
+    if (place) selectPlace(place.latDeg, place.lonDeg);
+    return useSelection.subscribe((state, previous) => {
+      if (state.selection === previous.selection) return;
+      const query = withPlaceParams(window.location.search, state.selection);
+      window.history.replaceState(null, '', `${window.location.pathname}${query}`);
+    });
+  }, []);
 
   return (
     <>
       <Stars />
       <Sun sky={sky} />
       <Moon sky={sky} />
-      <Earth sky={sky} onPick={onPick} />
+      <Earth sky={sky} onPick={selectPlace} />
       <CameraRig sky={sky} />
       <CloudVeil sky={sky} />
       <IdleTicker />

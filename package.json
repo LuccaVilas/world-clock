@@ -20,6 +20,7 @@
     "format:check": "prettier --check .",
     "test": "pnpm -r test",
     "data:build": "pnpm --filter @world-clock/data build",
+    "db:setup": "pnpm --filter @world-clock/data places && pnpm --filter @world-clock/api db:migrate && pnpm --filter @world-clock/api db:seed",
     "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test"
   },
   "devDependencies": {

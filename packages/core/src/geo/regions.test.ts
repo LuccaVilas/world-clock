@@ -111,6 +111,21 @@ describe('region index on the shipped data', () => {
     expect(onDateLine).toBeGreaterThan(50);
   });
 
+  it.each([
+    ['CL', 'Chile'],
+    ['ID', 'Indonesia'],
+    ['FR', 'metropolitan France, not French Guiana'],
+    ['US', 'the contiguous states, not Alaska'],
+    ['AR', 'Argentina'],
+  ])('puts the label point of %s inside %s', (iso) => {
+    const i = index.countries.findIndex((c) => c.iso === iso);
+    const p = index.labelPoint('country', i);
+    expect(p).not.toBeNull();
+    expect(index.locate(p?.latDeg ?? 0, p?.lonDeg ?? 0).country?.iso).toBe(iso);
+    if (iso === 'FR') expect(p?.latDeg).toBeGreaterThan(41);
+    if (iso === 'US') expect(p?.latDeg).toBeLessThan(50);
+  });
+
   it('wraps longitudes before locating', () => {
     expect(index.locate(-34.6037, -58.3816 + 360).zone?.tzid).toBe(
       'America/Argentina/Buenos_Aires',
@@ -225,5 +240,100 @@ describe('region index on a synthetic topology', () => {
     expect(idx.countryNeighbors(1)).toEqual([0]);
     expect(idx.countryNeighbors(99)).toEqual([]);
     expect(idx.timeZoneBorders().length).toBeGreaterThan(0);
+  });
+
+  it('puts label points inside the polygon and away from holes', () => {
+    const a = idx.labelPoint('country', 0);
+    expect(a).not.toBeNull();
+    expect(idx.locate(a?.latDeg ?? 0, a?.lonDeg ?? 0).country?.a3).toBe('AAA');
+    expect(idx.locate(a?.latDeg ?? 0, a?.lonDeg ?? 0).zone?.tzid).toBe('Etc/GMT-1');
+    const b = idx.labelPoint('zone', 1);
+    expect(b?.lonDeg).toBeCloseTo(15, 0);
+    expect(b?.latDeg).toBeCloseTo(5, 0);
+    expect(idx.labelPoint('zone', 99)).toBeNull();
+  });
+
+  it('labels the largest part, and falls back to a vertex for slivers', () => {
+    const square = (x0: number, y0: number, size: number) => [
+      [x0, y0],
+      [x0 + size, y0],
+      [x0 + size, y0 + size],
+      [x0, y0 + size],
+      [x0, y0],
+    ];
+    const topology = {
+      type: 'Topology',
+      // A 10° frame only 0.001° wide (outer ring and hole), a 2° square and a 0.5° square.
+      arcs: [
+        square(0, 0, 10),
+        square(0.001, 0.001, 9.998).reverse(),
+        square(40, 0, 2),
+        square(50, 0, 0.5),
+      ],
+      objects: {
+        zones: {
+          type: 'GeometryCollection',
+          geometries: [
+            { type: 'Polygon', arcs: [[0], [1]], properties: { tzid: 'Etc/GMT-1', group: 0 } },
+            {
+              type: 'MultiPolygon',
+              arcs: [[[3]], [[2]]],
+              properties: { tzid: 'Etc/GMT-2', group: 1 },
+            },
+          ],
+        },
+      },
+    };
+    const none = {
+      type: 'Topology',
+      arcs: [],
+      objects: { countries: { type: 'GeometryCollection', geometries: [] } },
+    };
+    const s = createRegionIndex(topology, none);
+    // Every grid point falls in the hole, so the first vertex of the outline is used.
+    expect(s.labelPoint('zone', 0)).toEqual({ lonDeg: 0, latDeg: 0 });
+    // The 2° square outweighs the 0.5° one, whatever their order.
+    const p = s.labelPoint('zone', 1);
+    expect(p?.lonDeg).toBeGreaterThan(40);
+    expect(p?.lonDeg).toBeLessThan(42);
+  });
+});
+
+describe('distances on the shipped data', () => {
+  it('measures the distance to the nearest zone boundary', () => {
+    // Mid-ocean nautical zones are 15° wide bands bounded by meridians at 7.5° + n·15°.
+    // At 40°N 135°W, far from any island, the nearest boundary is a meridian 7.5° away:
+    // asin(cos 40° · sin 7.5°) of arc on the sphere.
+    const expected =
+      Math.asin(Math.cos((40 * Math.PI) / 180) * Math.sin((7.5 * Math.PI) / 180)) * 6371.0088;
+    const km = index.distanceToZoneBorderKm(40, -135) ?? 0;
+    expect(Math.abs(km - expected)).toBeLessThan(2);
+  });
+
+  it('measures a sea zone as exactly 15° wide along its parallel', () => {
+    const span = index.zoneSpanAlongParallel(40, -135);
+    expect(span?.widthDeg).toBeCloseTo(15, 2);
+    expect(span?.westLonDeg).toBeCloseTo(-142.5, 2);
+    expect(span?.eastLonDeg).toBeCloseTo(-127.5, 2);
+  });
+
+  it('finds wide land zones much wider than 15°', () => {
+    // China keeps a single clock across far more than one theoretical 15° zone.
+    const span = index.zoneSpanAlongParallel(39.9042, 116.4074);
+    expect(span?.widthDeg).toBeGreaterThan(15);
+  });
+
+  it('returns null on an empty index', () => {
+    const empty = {
+      type: 'Topology',
+      objects: {
+        zones: { type: 'GeometryCollection', geometries: [] },
+        countries: { type: 'GeometryCollection', geometries: [] },
+      },
+      arcs: [],
+    };
+    const idx = createRegionIndex(empty, empty);
+    expect(idx.distanceToZoneBorderKm(0, 0)).toBeNull();
+    expect(idx.zoneSpanAlongParallel(0, 0)).toBeNull();
   });
 });

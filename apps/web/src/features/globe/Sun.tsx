@@ -7,10 +7,8 @@ import {
   type Group,
   SRGBColorSpace,
 } from 'three';
+import { SUN_DISTANCE } from './scale';
 import type { SkyRef } from './useSky';
-
-/** Distance of the Sun in Earth radii. Compressed (the real value is ~23,500) so it fits in view. */
-export const SUN_DISTANCE = 40;
 
 function glow(inner: string, outer: string): CanvasTexture {
   const canvas = document.createElement('canvas');

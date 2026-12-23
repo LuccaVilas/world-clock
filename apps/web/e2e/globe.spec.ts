@@ -74,7 +74,7 @@ test.describe('geography', () => {
     // The opening view always frames the Earth around the centre of the screen.
     await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
 
-    const card = page.getByRole('region', { name: /^Selección:/ });
+    const card = page.getByRole('region', { name: /^Lugar:/ });
     await expect(card).toBeVisible();
     await expect(card).toContainText('IANA');
     await expect(card).toContainText(/UTC/);

@@ -1,9 +1,13 @@
 import { Suspense, lazy, useEffect } from 'react';
 import { LayerToggles } from '../features/geography/LayerToggles';
-import { SelectionCard } from '../features/geography/SelectionCard';
+import { PlacePanel } from '../features/geography/PlacePanel';
+import { SearchBox } from '../features/search/SearchBox';
+import { Welcome } from '../features/home/Welcome';
+import { FlyButtons } from '../features/globe/FlyButtons';
 import { Hud } from '../features/hud/Hud';
 import { synchroniseClockOnce } from '../simulation/clockSync';
 import { useSimulation } from '../simulation/store';
+import { apiUrl } from './api';
 import styles from './App.module.css';
 import { ErrorBoundary } from './ErrorBoundary';
 import { GlobeFallback } from './GlobeFallback';
@@ -13,7 +17,7 @@ const GlobeCanvas = lazy(() =>
   import('../features/globe/GlobeCanvas').then((m) => ({ default: m.GlobeCanvas })),
 );
 
-const TIME_ENDPOINT = `${import.meta.env.VITE_API_URL ?? ''}/v1/time`;
+const TIME_ENDPOINT = apiUrl('/v1/time');
 
 export function App() {
   const setClock = useSimulation((s) => s.setClock);
@@ -40,8 +44,11 @@ export function App() {
       </div>
       <ErrorBoundary fallback={null}>
         <Hud />
+        <SearchBox />
         <LayerToggles />
-        <SelectionCard />
+        <FlyButtons />
+        <PlacePanel />
+        <Welcome />
       </ErrorBoundary>
     </main>
   );

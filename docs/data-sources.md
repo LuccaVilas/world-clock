@@ -8,7 +8,7 @@ reproducibly: the same `sources.json` always produces byte-identical output.
 | timezone-boundary-builder 2026f | `timezones-with-oceans` + `timezones-now` (groups)         | Zone polygons, picking, distance to boundary |
 | IANA tzdb                       | Browser `Intl` data; reference version reported by the API | Offsets, DST, next transition                |
 | Natural Earth 5.1.2             | Admin 0 at 1:50m (1:10m planned for close zoom)            | Country borders and names (es, en)           |
-| GeoNames                        | `cities15000`                                              | Search and labels                            |
+| GeoNames (daily dump)           | `cities15000` + `admin1CodesASCII` (not pinned, see below) | City search (D1)                             |
 | NASA Blue Marble / Black Marble | Monthly composite / night lights                           | Day surface and city lights                  |
 | Yale Bright Star Catalogue      | BSC5                                                       | Star field                                   |
 | JPL Horizons                    | Ephemerides 2020–2030                                      | Test fixtures only                           |
@@ -34,6 +34,17 @@ environment cannot reach NASA servers. Moving that download to CI is pending (se
 
 Zones are simplified to 0.01° in planar degrees; see [ADR 0007](adr/0007-geography-at-runtime.md)
 for why the full zone set, the groups and the ID raster are shipped.
+
+## Cities (milestone 4)
+
+`pnpm db:setup` downloads GeoNames `cities15000` and `admin1CodesASCII`, writes
+`apps/api/seed/places.sql` (34 296 places, 199 500 searchable names, about 7.5 MB; not committed)
+and loads it into the local D1 database. GeoNames republishes the dump every day, so these two
+files are the only sources not pinned by hash: their digest is printed when they are fetched.
+Region names come from `admin1CodesASCII` as published (English, ASCII), e.g. "Cordoba" for the
+Argentine province. See [ADR 0008](adr/0008-city-search-on-d1.md).
+
+Flags are the 4:3 SVGs of [flag-icons](https://github.com/lipis/flag-icons) 7.9.0, copied from npm.
 
 ## Keeping time-zone data current
 

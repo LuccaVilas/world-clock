@@ -10,6 +10,15 @@ export interface Home {
 
 const STORAGE_KEY = 'world-clock.home';
 
+function isTimeZone(id: string): boolean {
+  try {
+    new Intl.DateTimeFormat('en', { timeZone: id });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export function parseHome(raw: string | null): Home | null {
   if (!raw) return null;
   try {
@@ -19,6 +28,7 @@ export function parseHome(raw: string | null): Home | null {
       typeof v.latDeg === 'number' &&
       typeof v.lonDeg === 'number' &&
       typeof v.timeZone === 'string' &&
+      isTimeZone(v.timeZone) &&
       Math.abs(v.latDeg) <= 90 &&
       Math.abs(v.lonDeg) <= 180
     ) {

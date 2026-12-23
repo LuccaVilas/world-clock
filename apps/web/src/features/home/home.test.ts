@@ -19,5 +19,8 @@ describe('parseHome', () => {
       parseHome(JSON.stringify({ label: 'x', latDeg: 95, lonDeg: 0, timeZone: 'UTC' })),
     ).toBeNull();
     expect(parseHome(JSON.stringify({ label: 'x', latDeg: 0, lonDeg: 0 }))).toBeNull();
+    expect(
+      parseHome(JSON.stringify({ label: 'x', latDeg: 0, lonDeg: 0, timeZone: 'Mars/Olympus' })),
+    ).toBeNull();
   });
 });

@@ -4,6 +4,34 @@ uniform sampler2D uDayMap;
 uniform sampler2D uLightsMap;   // single channel city lights
 uniform sampler2D uWaterMap;    // 1 = ocean
 uniform vec3 uSunDirection;     // world space, normalised
+uniform sampler2D uRegionMap;   // R = zone group + 1, G = country + 1 (0 = none), nearest
+uniform sampler2D uZoneHighlight;    // 256x1, strength per zone-group id
+uniform sampler2D uCountryHighlight; // 256x1, strength per country id
+uniform vec3 uZoneColor;
+uniform vec3 uCountryColor;
+uniform vec2 uRegionTexel;      // 1 / size of the region map
+
+// Highlight strengths at one region-map texel.
+vec2 strengthAt(vec2 uv) {
+  vec2 ids = floor(texture2D(uRegionMap, uv).rg * 255.0 + 0.5);
+  return vec2(
+    texture2D(uZoneHighlight, vec2((ids.r + 0.5) / 256.0, 0.5)).r,
+    texture2D(uCountryHighlight, vec2((ids.g + 0.5) / 256.0, 0.5)).r
+  );
+}
+
+// Ids cannot be filtered, but their strengths can: bilinear over the four nearest texels
+// turns the map's 10 km steps into soft edges. The vector borders draw the exact line.
+vec2 smoothStrength(vec2 uv) {
+  vec2 st = uv / uRegionTexel - 0.5;
+  vec2 f = fract(st);
+  vec2 base = (floor(st) + 0.5) * uRegionTexel;
+  vec2 a = strengthAt(base);
+  vec2 b = strengthAt(base + vec2(uRegionTexel.x, 0.0));
+  vec2 c = strengthAt(base + vec2(0.0, uRegionTexel.y));
+  vec2 d = strengthAt(base + uRegionTexel);
+  return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+}
 
 varying vec2 vUv;
 varying vec3 vNormalW;
@@ -35,7 +63,7 @@ void main() {
 
   // Specular glint on the oceans.
   vec3 H = normalize(uSunDirection + V);
-  lit += vec3(1.0, 0.93, 0.82) * pow(max(dot(N, H), 0.0), 80.0) * water * 0.8 * step(0.0, mu);
+  lit += vec3(1.0, 0.93, 0.82) * pow(max(dot(N, H), 0.0), 160.0) * water * 0.55 * step(0.0, mu);
 
   // Night: city lights appear as the sky darkens past civil twilight, fully on at nautical.
   float darkness = 1.0 - smoothstep(SIN_NAUTICAL, SIN_CIVIL, mu);
@@ -47,6 +75,14 @@ void main() {
   // Blend day into night across the twilight bands.
   float dayWeight = smoothstep(SIN_ASTRO, 0.05, mu);
   vec3 color = mix(night, lit, dayWeight);
+
+  // Selection: tint the chosen time zone (and its neighbours, dimmer) and the chosen country.
+  // Additive, so it reads on the night side too.
+  vec2 strength = smoothStrength(vUv);
+  float zoneStrength = strength.x;
+  float countryStrength = strength.y;
+  color += uZoneColor * zoneStrength * 0.13;
+  color += uCountryColor * countryStrength * 0.11;
 
   // Thin atmosphere on the lit limb.
   float fresnel = pow(1.0 - max(dot(N, V), 0.0), 3.0);

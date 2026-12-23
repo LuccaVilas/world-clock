@@ -1,0 +1,10 @@
+{
+  "sources": {
+    "timezones": "https://github.com/evansiroky/timezone-boundary-builder/releases/download/2026f/timezones-with-oceans.geojson.zip",
+    "countries": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/geojson/ne_50m_admin_0_countries.geojson"
+  },
+  "simplifyDegrees": 0.01,
+  "zoneCount": 444,
+  "groupCount": 63,
+  "countryCount": 242
+}

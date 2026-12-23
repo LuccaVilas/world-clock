@@ -41,9 +41,11 @@ astronomy-engine sit in separate long-lived chunks.
 
 Orbit, zoom and inertia (OrbitControls, no panning). The camera is either fixed in space —
 watch the planet turn — or anchored to the Earth. The opening view stays near the user's region
-and frames the real Sun and Moon when the geometry of the moment allows it. Camera flights and
-the cloud transition arrive in milestone 3 as a state machine, so that concurrent animations
-cannot fight each other.
+and frames the real Sun and Moon when the geometry of the moment allows it. A click on the globe
+starts a flight: an XState machine (`free` ⇄ `flying`) owns the camera, grabbing the globe
+cancels the flight, and the target turns with the Earth so the camera lands on the place. While
+the camera moves through the band just above the surface, a full-screen cloud veil swells and
+fades; there are no clouds otherwise, and none at all with reduced motion.
 
 ## Heavy computation
 

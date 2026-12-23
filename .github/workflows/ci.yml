@@ -25,6 +25,10 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: No file names that collide on case-insensitive file systems (Windows, macOS)
+        run: |
+          dupes=$(git ls-files | sed 's/\.[^./]*$//' | tr 'A-Z' 'a-z' | sort | uniq -d)
+          if [ -n "$dupes" ]; then echo "Case collisions: $dupes"; exit 1; fi
       - run: pnpm format:check
       - run: pnpm lint
       - run: pnpm typecheck
@@ -34,6 +38,22 @@ jobs:
       - run: pnpm build
       - name: Audit production dependencies
         run: pnpm audit --prod --audit-level=high
+
+  node-24:
+    # The supported range is Node 22 (>=22.19) and 24 LTS; .nvmrc pins 22 for the main job.
+    name: Install and test on Node 24
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test
+      - run: pnpm build
 
   e2e:
     name: End-to-end (Playwright)

@@ -9,7 +9,7 @@ every clock is derived from real data and the current instant. Leave it open for
 will watch the Earth complete a rotation and the terminator sweep across the continents, exactly
 as it happens.
 
-> **Status:** early development (milestone 2 of 5). See the [roadmap](#roadmap).
+> **Status:** early development (milestone 3 of 5). See the [roadmap](#roadmap).
 
 ## Highlights
 
@@ -36,12 +36,12 @@ Read more in [docs/architecture.md](docs/architecture.md) and the [ADRs](docs/ad
 
 ## Getting started
 
-Requirements: Node.js 22.12+ and pnpm 10 (`corepack enable`).
+Requirements: Node.js 22 (22.19 or later) or 24 LTS, and pnpm 10.28 (`npm install -g pnpm@10.28.0` or `corepack enable`). Do not use `npx pnpm`: it fetches the newest pnpm, not the pinned one.
 
 ```bash
 pnpm install
-pnpm dev        # web app on http://localhost:5173
-pnpm dev:api    # API on http://localhost:8787
+pnpm dev        # web app on http://localhost:5173 and API on :8787, together
+pnpm dev:web    # web app only (the clock falls back to the device time)
 ```
 
 | Command           | What it does                                   |
@@ -56,7 +56,9 @@ pnpm dev:api    # API on http://localhost:8787
 - [x] **M0 — Foundations:** monorepo, strict tooling, CI, docs
 - [x] **M1 — Time and astronomy core:** clock sync, offsets and DST, Sun, Moon, twilight
 - [x] **M2 — Living globe:** 3D scene, day/night shader, real star field, camera state machine
-- [ ] **M3 — Geography:** data pipeline, borders and time zones, picking, camera flights
+- [x] **M3 — Geography:** data pipeline, borders and time zones, picking, camera flights, cloud
+      zoom transition. _Still pending:_ NASA imagery and JPL fixtures fetched in CI, scheduled
+      tzdb update workflow, 1:10m borders for close zoom.
 - [ ] **M4 — Information and search:** API, search, onboarding, place panel, distances
 - [ ] **M5 — Differentiators and polish:** time travel, comparison, PWA, accessibility, performance
 

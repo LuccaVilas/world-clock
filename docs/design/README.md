@@ -12,7 +12,7 @@ What is real in it:
 
 What is not:
 
-- Distances to the Sun and Moon are compressed so both fit in frame (decision 7.7 B); the product
+- Distances to the Sun and Moon are compressed so both fit in frame; the product
   shows a visible notice about this.
 - Panel numbers are illustrative. Time-zone boundaries arrive in milestone 3.
 - Textures are low-resolution stand-ins; the product uses NASA Blue Marble / Black Marble processed

@@ -11,9 +11,10 @@ completar una rotación y al terminador recorrer los continentes, tal como suced
 > **Estado:** en desarrollo (hito 4 de 5).
 
 - **Astronomía real:** rotación por tiempo sidéreo, punto subsolar por efemérides y Luna
-  calculada de forma independiente, validadas contra JPL Horizons de la NASA.
+  calculada de forma independiente, probadas contra los ejemplos resueltos de Meeus y contra
+  astronomy-engine.
 - **Límites horarios reales:** derivados de OpenStreetMap, nunca confundidos con fronteras.
-- **Un reloj confiable:** corregido contra un servidor y derivado siempre de un instante absoluto.
+- **Reloj corregido:** se ajusta contra un servidor y deriva siempre de un instante absoluto.
 - **Buscador:** 34.000 ciudades (GeoNames), todos los países y todas las zonas IANA, sin
   importar tildes, en español e inglés y usable con el teclado (tecla `/`).
 - **Panel de cada lugar:** hora local, zona y horario de verano, próximo cambio de hora, salida

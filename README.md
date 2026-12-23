@@ -13,11 +13,12 @@ as it happens.
 
 ## Highlights
 
-- **Real astronomy, not decoration.** Earth rotation from sidereal time, the subsolar point from
-  solar ephemerides and the Moon computed independently. Validated against NASA JPL Horizons.
+- **Real astronomy.** Earth rotation from sidereal time, the subsolar point from solar ephemerides
+  and the Moon computed independently. Tested against the worked examples in Meeus and against
+  astronomy-engine.
 - **Real time-zone boundaries.** Time zones are drawn from OpenStreetMap-derived boundaries, never
   confused with political borders.
-- **Clock you can trust.** The host clock is corrected against an authoritative server, and every
+- **Corrected clock.** The host clock is corrected against an authoritative server, and every
   frame is derived from an absolute instant, so background tabs and long sessions never drift.
 - **Search everything.** 34 000 cities (GeoNames), every country and every IANA zone, ignoring
   accents, in Spanish and English, fully usable from the keyboard (`/` to focus).
@@ -63,15 +64,15 @@ city search reports that it is unavailable; countries and time zones are still s
 
 ## Roadmap
 
-- [x] **M0 — Foundations:** monorepo, strict tooling, CI, docs
-- [x] **M1 — Time and astronomy core:** clock sync, offsets and DST, Sun, Moon, twilight
-- [x] **M2 — Living globe:** 3D scene, day/night shader, real star field, camera state machine
-- [x] **M3 — Geography:** data pipeline, borders and time zones, picking, camera flights, cloud
+- [x] **M0, foundations:** monorepo, strict tooling, CI, docs
+- [x] **M1, time and astronomy core:** clock sync, offsets and DST, Sun, Moon, twilight
+- [x] **M2, living globe:** 3D scene, day/night shader, real star field, camera state machine
+- [x] **M3, geography:** data pipeline, borders and time zones, picking, camera flights, cloud
       zoom transition. _Still pending:_ NASA imagery and JPL fixtures fetched in CI, scheduled
       tzdb update workflow, 1:10m borders for close zoom.
-- [x] **M4 — Information and search:** place panel, Sun and Moon flights, shareable links,
+- [x] **M4, information and search:** place panel, Sun and Moon flights, shareable links,
       Spanish and English, city search API (D1, OpenAPI), search bar, welcome card
-- [ ] **M5 — Differentiators and polish:** time travel, comparison, PWA, accessibility, performance
+- [ ] **M5, time travel and polish:** timeline, place comparison, PWA, accessibility, performance
 
 ## Data and attributions
 

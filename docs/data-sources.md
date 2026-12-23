@@ -3,15 +3,16 @@
 Every dataset is downloaded by `packages/data`, verified against a pinned hash and processed
 reproducibly: the same `sources.json` always produces byte-identical output.
 
-| Dataset                         | Variant                                                    | Used for                                     |
-| ------------------------------- | ---------------------------------------------------------- | -------------------------------------------- |
-| timezone-boundary-builder 2026f | `timezones-with-oceans` + `timezones-now` (groups)         | Zone polygons, picking, distance to boundary |
-| IANA tzdb                       | Browser `Intl` data; reference version reported by the API | Offsets, DST, next transition                |
-| Natural Earth 5.1.2             | Admin 0 at 1:50m (1:10m planned for close zoom)            | Country borders and names (es, en)           |
-| GeoNames (daily dump)           | `cities15000` + `admin1CodesASCII` (not pinned, see below) | City search (D1)                             |
-| NASA Blue Marble / Black Marble | Monthly composite / night lights                           | Day surface and city lights                  |
-| Yale Bright Star Catalogue      | BSC5                                                       | Star field                                   |
-| JPL Horizons                    | Ephemerides 2020–2030                                      | Test fixtures only                           |
+| Dataset                           | Variant                                                    | Used for                                     |
+| --------------------------------- | ---------------------------------------------------------- | -------------------------------------------- |
+| timezone-boundary-builder 2026f   | `timezones-with-oceans` + `timezones-now` (groups)         | Zone polygons, picking, distance to boundary |
+| IANA tzdb                         | Browser `Intl` data; reference version reported by the API | Offsets, DST, next transition                |
+| Natural Earth 5.1.2               | Admin 0 at 1:50m (1:10m planned for close zoom)            | Country borders and names (es, en)           |
+| GeoNames (daily dump)             | `cities15000` + `admin1CodesASCII` (not pinned, see below) | City search (D1)                             |
+| NASA Blue Marble / Earth at Night | Copies distributed with three-globe                        | Day surface and city lights                  |
+| three.js examples                 | `moon_1024.jpg`                                            | Moon surface                                 |
+| d3-celestial                      | `stars.6.json`, Hipparcos-based, to magnitude 6            | Star field                                   |
+| JPL Horizons (planned)            | Ephemerides 2020–2030                                      | Test fixtures only                           |
 
 ## Current pipeline outputs (milestone 3)
 
@@ -29,8 +30,8 @@ SHA-256, and writes:
 | `data/countries.topo.json` (242 countries, names in es and en)      | 291 kB gzipped |
 | `data/regions.png` (ID map: R = zone group, G = country)            | 195 kB         |
 
-Earth and Moon textures are still interim stand-ins from npm and GitHub, because the development
-environment cannot reach NASA servers. Moving that download to CI is pending (see the roadmap).
+Earth and Moon textures come from the three-globe and three.js packages. Replacing them with the
+original NASA files is pending (see the roadmap).
 
 Zones are simplified to 0.01° in planar degrees; see [ADR 0007](adr/0007-geography-at-runtime.md)
 for why the full zone set, the groups and the ID raster are shipped.
